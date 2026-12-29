@@ -38,3 +38,6 @@
 .exercise-demo-steps b{color:var(--green)}
 .exercise-demo-steps ol{padding-left:20px;margin-bottom:0}
 .exercise-demo-video{display:block;width:100%;max-height:65vh;aspect-ratio:16/9;background:#080b09;border-radius:12px}
+
+.workout-calories{margin:8px 0 14px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:#19231a;color:var(--green);font-size:13px;font-weight:700}
+.workout-calorie-note{font-size:12px;margin-top:6px}
