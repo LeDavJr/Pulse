@@ -186,22 +186,38 @@
   function showPlannerModal(){
     $("#planner-modal-backdrop")?.remove();
     const modal=document.createElement("div");modal.id="planner-modal-backdrop";modal.className="planner-modal-backdrop";
-    modal.innerHTML='<form class="planner-modal" id="planner-preferences-form"><div class="eyebrow">PULSE · PLANIFICATION</div><h2>Prépare ta semaine</h2><p class="muted">Choisis tes préférences. PULSE sélectionnera des recettes différentes pour chaque repas, selon la bibliothèque disponible.</p><div class="planner-modal-grid"><label>Régime alimentaire<select name="diet"><option value="omnivore">Omnivore</option><option value="vegetarian">Végétarien</option><option value="vegan">Végan</option><option value="pescatarian">Pescétarien</option></select></label><label>Objectif<select name="goal"><option value="loss">Perte de poids</option><option value="maintain">Maintien</option><option value="gain">Prise de masse</option></select></label><label>Début de la semaine<input name="weekStart" type="date" required></label><div><div class="eyebrow">REPAS À PLANIFIER</div><div class="planner-checks">'+mealOrder.map(m=>'<label><input type="checkbox" name="meals" value="'+m+'" checked> '+mealLabels[m]+'</label>').join("")+'</div></div></div><p class="disclaimer">Pour un profil de moins de 18 ans, ces propositions restent des idées de repas : aucun déficit calorique n’est calculé automatiquement.</p><div class="planner-modal-actions"><button type="button" class="button secondary" id="planner-cancel">Annuler</button><button type="submit" class="button">Sélectionner automatiquement mes recettes</button></div></form>';
+    modal.innerHTML='<form class="planner-modal" id="planner-preferences-form"><div class="eyebrow">PULSE · PLANIFICATION</div><h2>Prépare ta semaine</h2><p class="muted">Choisis tes préférences. PULSE sélectionnera des recettes différentes pour chaque repas, selon la bibliothèque disponible.</p><div class="planner-modal-grid"><label>Régime alimentaire<select name="diet"><option value="omnivore">Omnivore</option><option value="vegetarian">Végétarien</option><option value="vegan">Végan</option><option value="pescatarian">Pescétarien</option></select></label><label>Objectif<select name="goal"><option value="loss">Perte de poids</option><option value="maintain">Maintien</option><option value="gain">Prise de masse</option></select></label><label>Début de la semaine<input name="weekStart" type="date" required></label><label class="planner-wide">Allergies et intolérances<textarea name="allergies" rows="2" placeholder="Ex. arachides, lait, crustacés…"></textarea></label><label class="planner-wide">Aliments que tu n’aimes pas<textarea name="dislikes" rows="2" placeholder="Ex. champignons, brocoli, olives…"></textarea></label><div><div class="eyebrow">REPAS À PLANIFIER</div><div class="planner-checks">'+mealOrder.map(m=>'<label><input type="checkbox" name="meals" value="'+m+'" checked> '+mealLabels[m]+'</label>').join("")+'</div></div></div><p class="disclaimer">Pour un profil de moins de 18 ans, ces propositions restent des idées de repas : aucun déficit calorique n’est calculé automatiquement.</p><div class="planner-modal-actions"><button type="button" class="button secondary" id="planner-cancel">Annuler</button><button type="submit" class="button">Sélectionner automatiquement mes recettes</button></div></form>';
     document.body.appendChild(modal);
-    const f=$("#planner-preferences-form"),saved=currentPlan();
+    const f=$("#planner-preferences-form"),saved=currentPlan(),safety=readFoodPreferences();
     f.elements.diet.value=saved?.diet||$("#recipe-filter-diet").value||"omnivore";f.elements.goal.value=saved?.goal||$("#recipe-filter-goal").value||"maintain";f.elements.weekStart.value=saved?.weekStart||weekNow();
+    f.elements.allergies.value=safety.allergies.join(", ");f.elements.dislikes.value=safety.dislikes.join(", ");
     if(saved?.meals){f.querySelectorAll('input[name="meals"]').forEach(x=>x.checked=saved.meals.includes(x.value))}
-    f.addEventListener("submit",e=>{e.preventDefault();const meals=[...f.querySelectorAll('input[name="meals"]:checked')].map(x=>x.value);if(!meals.length){notify("Choisis au moins un type de repas.");return;}plannerPrefs={diet:f.elements.diet.value,goal:f.elements.goal.value,meals};const weekStart=mondayOf(f.elements.weekStart.value);savePlan(buildPlan(weekStart,plannerPrefs));modal.remove();document.querySelector('[data-view="planning"]').click();notify("Ton planning de la semaine est prêt.");});
+    f.addEventListener("submit",e=>{e.preventDefault();const meals=[...f.querySelectorAll('input[name="meals"]:checked')].map(x=>x.value);if(!meals.length){notify("Choisis au moins un type de repas.");return;}const allergies=parseFoodList(f.elements.allergies.value),dislikes=parseFoodList(f.elements.dislikes.value);saveFoodPreferences({allergies,dislikes});plannerPrefs={diet:f.elements.diet.value,goal:f.elements.goal.value,meals};const weekStart=mondayOf(f.elements.weekStart.value);const plan=buildPlan(weekStart,plannerPrefs);savePlan(plan);modal.remove();document.querySelector('[data-view="planning"]').click();notify("Ton planning de la semaine est prêt.");});
     $("#planner-cancel").onclick=()=>modal.remove();modal.addEventListener("click",e=>{if(e.target===modal)modal.remove()});
+  }
+  function parseFoodList(value){return [...new Set(String(value||"").split(/[,;\\n]+/).map(x=>x.trim()).filter(Boolean))]}
+  function readFoodPreferences(){
+    try{const data=JSON.parse(localStorage.getItem("pulse-prototype-v1")||"{}");const m=(data.members||[]).find(x=>x.id===profileId())||(data.members||[])[0]||{};return {allergies:Array.isArray(m.foodAllergies)?m.foodAllergies:[],dislikes:Array.isArray(m.foodDislikes)?m.foodDislikes:[]}}catch{return {allergies:[],dislikes:[]}}
+  }
+  function saveFoodPreferences(prefs){
+    try{const key="pulse-prototype-v1",data=JSON.parse(localStorage.getItem(key)||"{}");const m=(data.members||[]).find(x=>x.id===profileId())||(data.members||[])[0];if(!m)return;m.foodAllergies=prefs.allergies;m.foodDislikes=prefs.dislikes;localStorage.setItem(key,JSON.stringify(data));window.PULSE_AUTH?.persist()}catch(error){console.error("PULSE food preferences:",error)}
+  }
+  function normalizedFood(value){return String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("fr").replace(/[^a-z0-9]+/g," ").trim()}
+  function recipeMatchesExclusions(recipe,prefs){
+    const ingredients=(recipe.ingredients||[]).map(x=>normalizedFood(x.name));
+    const searchable=[normalizedFood(recipe.title),normalizedFood(recipe.description),...ingredients].join(" ");
+    const contains=term=>{const n=normalizedFood(term);return n&&searchable.includes(n)};
+    return !prefs.allergies.some(contains)&&!prefs.dislikes.some(contains);
   }
   function buildPlan(weekStart,prefs){
     const used=new Set(),days=[],profile=activeProfileNeeds();
     const mealTotal=prefs.meals.reduce((n,m)=>n+(mealWeights[m]||0),0)||1;
     for(let i=0;i<7;i++){const date=shiftDate(weekStart,i),slots=[];
       for(const meal of prefs.meals){
-        let candidates=recipes.filter(r=>r.meal_type===meal&&(prefs.diet==="omnivore"||r.diet_type===prefs.diet)&&(r.goal_tags||[]).includes(prefs.goal));
-        if(!candidates.length)candidates=recipes.filter(r=>r.meal_type===meal&&(prefs.diet==="omnivore"||r.diet_type===prefs.diet));
-        if(!candidates.length)candidates=recipes.filter(r=>r.meal_type===meal);
+        const exclusions=readFoodPreferences();
+        let candidates=recipes.filter(r=>r.meal_type===meal&&recipeMatchesExclusions(r,exclusions)&&(prefs.diet==="omnivore"||r.diet_type===prefs.diet)&&(r.goal_tags||[]).includes(prefs.goal));
+        if(!candidates.length)candidates=recipes.filter(r=>r.meal_type===meal&&recipeMatchesExclusions(r,exclusions)&&(prefs.diet==="omnivore"||r.diet_type===prefs.diet));
+        if(!candidates.length)candidates=recipes.filter(r=>r.meal_type===meal&&recipeMatchesExclusions(r,exclusions));
         const fresh=candidates.filter(r=>!used.has(r.id)),pool=fresh.length?fresh:candidates;
         const budget=profile?.target?profile.target*(mealWeights[meal]||0)/mealTotal:0;
         const scored=pool.map(recipe=>{
