@@ -165,3 +165,8 @@
   .stat-card strong { font-size: 19px; }
   .sidebar .nav { min-width: 61px; flex-basis: 61px; }
 }
+
+/* Champs d'exclusions alimentaires du planning */
+.planner-wide { grid-column: 1 / -1; }
+.planner-modal textarea { width:100%; min-height:76px; resize:vertical; line-height:1.45; }
+@media(max-width:600px){.planner-wide{grid-column:auto}}
