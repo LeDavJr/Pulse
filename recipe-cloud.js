@@ -172,7 +172,54 @@
     notify("Recette supprimée."); await loadRecipes();
   }
 
-  $("#recipe-auth-toggle").addEventListener("click",()=>{authMode=authMode==="login"?"signup":"login";authUI()});
+
+  const PLAN_KEY="pulse-week-plan-v1", mealLabels={breakfast:"Petit-déjeuner",lunch:"Déjeuner",dinner:"Dîner",snack:"Collation"}, mealOrder=["breakfast","lunch","dinner","snack"];
+  let plannerPrefs={diet:"omnivore",goal:"maintain",meals:[...mealOrder]};
+  const profileId=()=>$("#active-member")?.value||"default";
+  const mondayOf=v=>{const d=new Date(v+"T12:00:00");d.setDate(d.getDate()-(d.getDay()+6)%7);return d.toISOString().slice(0,10)};
+  const shiftDate=(v,n)=>{const d=new Date(v+"T12:00:00");d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+  const dateLabel=v=>new Date(v+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+  const weekNow=()=>mondayOf(new Date().toISOString().slice(0,10));
+  const readPlans=()=>{try{return JSON.parse(localStorage.getItem(PLAN_KEY+":"+profileId())||"{}")}catch(e){return {}}};
+  const currentPlan=()=>readPlans()[weekNow()]||null;
+  function savePlan(p){const all=readPlans();all[p.weekStart]=p;localStorage.setItem(PLAN_KEY+":"+profileId(),JSON.stringify(all));renderPlan(p)}
+  function showPlannerModal(){
+    $("#planner-modal-backdrop")?.remove();
+    const modal=document.createElement("div");modal.id="planner-modal-backdrop";modal.className="planner-modal-backdrop";
+    modal.innerHTML='<form class="planner-modal" id="planner-preferences-form"><div class="eyebrow">PULSE · PLANIFICATION</div><h2>Prépare ta semaine</h2><p class="muted">Choisis tes préférences. PULSE sélectionnera des recettes différentes pour chaque repas, selon la bibliothèque disponible.</p><div class="planner-modal-grid"><label>Régime alimentaire<select name="diet"><option value="omnivore">Omnivore</option><option value="vegetarian">Végétarien</option><option value="vegan">Végan</option><option value="pescatarian">Pescétarien</option></select></label><label>Objectif<select name="goal"><option value="loss">Perte de poids</option><option value="maintain">Maintien</option><option value="gain">Prise de masse</option></select></label><label>Début de la semaine<input name="weekStart" type="date" required></label><div><div class="eyebrow">REPAS À PLANIFIER</div><div class="planner-checks">'+mealOrder.map(m=>'<label><input type="checkbox" name="meals" value="'+m+'" checked> '+mealLabels[m]+'</label>').join("")+'</div></div></div><p class="disclaimer">Pour un profil de moins de 18 ans, ces propositions restent des idées de repas : aucun déficit calorique n’est calculé automatiquement.</p><div class="planner-modal-actions"><button type="button" class="button secondary" id="planner-cancel">Annuler</button><button type="submit" class="button">Sélectionner automatiquement mes recettes</button></div></form>';
+    document.body.appendChild(modal);
+    const f=$("#planner-preferences-form"),saved=currentPlan();
+    f.elements.diet.value=saved?.diet||$("#recipe-filter-diet").value||"omnivore";f.elements.goal.value=saved?.goal||$("#recipe-filter-goal").value||"maintain";f.elements.weekStart.value=saved?.weekStart||weekNow();
+    if(saved?.meals){f.querySelectorAll('input[name="meals"]').forEach(x=>x.checked=saved.meals.includes(x.value))}
+    f.addEventListener("submit",e=>{e.preventDefault();const meals=[...f.querySelectorAll('input[name="meals"]:checked')].map(x=>x.value);if(!meals.length){notify("Choisis au moins un type de repas.");return;}plannerPrefs={diet:f.elements.diet.value,goal:f.elements.goal.value,meals};const weekStart=mondayOf(f.elements.weekStart.value);savePlan(buildPlan(weekStart,plannerPrefs));modal.remove();document.querySelector('[data-view="planning"]').click();notify("Ton planning de la semaine est prêt.");});
+    $("#planner-cancel").onclick=()=>modal.remove();modal.addEventListener("click",e=>{if(e.target===modal)modal.remove()});
+  }
+  function buildPlan(weekStart,prefs){
+    const used=new Set(),days=[];
+    for(let i=0;i<7;i++){const date=shiftDate(weekStart,i),slots=[];
+      for(const meal of prefs.meals){let candidates=recipes.filter(r=>r.meal_type===meal&&(prefs.diet==="omnivore"||r.diet_type===prefs.diet)&&(r.goal_tags||[]).includes(prefs.goal));
+        if(!candidates.length)candidates=recipes.filter(r=>r.meal_type===meal&&(prefs.diet==="omnivore"||r.diet_type===prefs.diet));
+        if(!candidates.length)candidates=recipes.filter(r=>r.meal_type===meal);
+        const fresh=candidates.filter(r=>!used.has(r.id)),pool=fresh.length?fresh:candidates,chosen=pool.length?pool[Math.floor(Math.random()*pool.length)]:null;
+        if(chosen)used.add(chosen.id);slots.push({meal,recipeId:chosen?.id||null});
+      }days.push({date,slots});
+    }return{weekStart,diet:prefs.diet,goal:prefs.goal,meals:prefs.meals,days,updatedAt:new Date().toISOString()};
+  }
+  function renderPlan(plan=currentPlan()){
+    const host=$("#weekly-meal-plan");if(!host)return;
+    if(!plan){$("#planner-week-title").textContent="Aucun planning créé";$("#planner-week-copy").textContent="Ouvre « Planning recettes » depuis la bibliothèque pour composer ta semaine.";host.innerHTML='<div class="empty-note">Ton planning apparaîtra ici après sa création.</div>';return;}
+    $("#planner-week-title").textContent="Du "+dateLabel(plan.weekStart)+" au "+dateLabel(shiftDate(plan.weekStart,6));
+    $("#planner-week-copy").textContent="Régime : "+plan.diet+" · Objectif : "+({loss:"perte de poids",maintain:"maintien",gain:"prise de masse"}[plan.goal]||plan.goal);
+    host.innerHTML=plan.days.map(day=>'<article class="planner-day"><h3>'+safe(dateLabel(day.date))+'</h3><div class="planner-meals">'+day.slots.map(slot=>{
+      const r=recipes.find(x=>x.id===slot.recipeId),opts=recipes.filter(x=>x.meal_type===slot.meal&&(plan.diet==="omnivore"||x.diet_type===plan.diet)),choices=opts.length?opts:recipes.filter(x=>x.meal_type===slot.meal);
+      return '<div class="planner-meal"><div class="planner-meal-head"><span>'+mealLabels[slot.meal]+'</span><span>'+(r?fmt(number(r.calories)/Math.max(1,number(r.servings)))+' kcal/portion':'À compléter')+'</span></div><strong>'+safe(r?.title||"Aucune recette disponible")+'</strong><small>'+safe(r?.diet_type||"Ajoute une recette de ce type.")+'</small><select data-plan-date="'+day.date+'" data-plan-meal="'+slot.meal+'"><option value="">Choisir une autre recette…</option>'+choices.map(x=>'<option value="'+x.id+'" '+(x.id===slot.recipeId?"selected":"")+'>'+safe(x.title)+'</option>').join("")+'</select></div>';
+    }).join("")+'</div></article>').join("");
+  }
+  function updatePlanChoice(date,meal,id){const p=currentPlan();if(!p)return;const d=p.days.find(x=>x.date===date),s=d?.slots.find(x=>x.meal===meal);if(s){s.recipeId=id||null;savePlan(p);notify("Repas mis à jour.");}}
+  $("#open-meal-planner").addEventListener("click",showPlannerModal);$("#edit-meal-plan").addEventListener("click",showPlannerModal);$("#planner-generate-again").addEventListener("click",showPlannerModal);
+  $("#weekly-meal-plan").addEventListener("change",e=>{const s=e.target.closest("[data-plan-date]");if(s)updatePlanChoice(s.dataset.planDate,s.dataset.planMeal,s.value)});
+  $("#active-member").addEventListener("change",()=>renderPlan());
+\n  $("#recipe-auth-toggle").addEventListener("click",()=>{authMode=authMode==="login"?"signup":"login";authUI()});
   $("#recipe-auth-form").addEventListener("submit",async e=>{
     e.preventDefault();
     const email=$("#recipe-auth-email").value.trim(),password=$("#recipe-auth-password").value;
@@ -215,7 +262,7 @@
     loadRecipes();
   }));
   ["#recipe-filter-search","#recipe-filter-diet","#recipe-filter-meal","#recipe-filter-goal"].forEach(s=>$(s).addEventListener("input",renderLibrary));
-  window.renderRecipes = function(){ renderLibrary(); };
+  window.renderRecipes = function(){ renderLibrary(); renderPlan(); };
   client.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;authUI();loadFavorites().then(loadRecipes)});
-  (async()=>{const {data}=await client.auth.getSession();user=data.session?.user||null;authUI();await loadFavorites();await loadRecipes();})();
+  (async()=>{const {data}=await client.auth.getSession();user=data.session?.user||null;authUI();await loadFavorites();await loadRecipes();renderPlan();})();
 })();
