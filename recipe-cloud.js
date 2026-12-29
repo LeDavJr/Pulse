@@ -203,11 +203,15 @@
     try{const key="pulse-prototype-v1",data=JSON.parse(localStorage.getItem(key)||"{}");const m=(data.members||[]).find(x=>x.id===profileId())||(data.members||[])[0];if(!m)return;m.foodAllergies=prefs.allergies;m.foodDislikes=prefs.dislikes;localStorage.setItem(key,JSON.stringify(data));window.PULSE_AUTH?.persist()}catch(error){console.error("PULSE food preferences:",error)}
   }
   function normalizedFood(value){return String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("fr").replace(/[^a-z0-9]+/g," ").trim()}
-  function recipeMatchesExclusions(recipe,prefs){
-    const ingredients=(recipe.ingredients||[]).map(x=>normalizedFood(x.name));
-    const searchable=[normalizedFood(recipe.title),normalizedFood(recipe.description),...ingredients].join(" ");
-    const contains=term=>{const n=normalizedFood(term);return n&&searchable.includes(n)};
-    return !prefs.allergies.some(contains)&&!prefs.dislikes.some(contains);
+  function foodTermsMatch(term,text){
+    const needle=normalizedFood(term),hay=normalizedFood(text);
+    return !!needle&&!!hay&&(" "+hay+" ").includes(" "+needle+" ");
+  }
+  function recipeMatchesExclusions(recipe,prefs=readFoodPreferences()){
+    const searchable=[recipe.title,recipe.description,...(recipe.ingredients||[]).map(x=>x.name||"")].join(" ");
+    const tags=Array.isArray(recipe.allergen_tags)?recipe.allergen_tags.join(" "):"";
+    const has=(terms,source)=>(terms||[]).some(term=>foodTermsMatch(term,source));
+    return !has(prefs.allergies,searchable)&&!has(prefs.allergies,tags)&&!has(prefs.dislikes,searchable);
   }
   function buildPlan(weekStart,prefs){
     const used=new Set(),days=[],profile=activeProfileNeeds();
@@ -269,7 +273,7 @@
       return '<article class="planner-day"><h3>'+safe(dateLabel(day.date))+'</h3>'+
         (profile?.target?'<p class="planner-target">Apport prévu pour cette journée : calculé automatiquement selon ton profil.</p>':'<p class="planner-target">'+safe(profile?.reason||"Complète ton profil pour calculer les portions.")+'</p>')+
         '<div class="planner-meals">'+day.slots.map(slot=>{
-          const r=recipes.find(x=>x.id===slot.recipeId),opts=recipes.filter(x=>x.meal_type===slot.meal&&(plan.diet==="omnivore"||x.diet_type===plan.diet)),choices=opts.length?opts:recipes.filter(x=>x.meal_type===slot.meal);
+          const exclusions=readFoodPreferences(),r=recipes.find(x=>x.id===slot.recipeId&&recipeMatchesExclusions(x,exclusions)),choices=recipes.filter(x=>x.meal_type===slot.meal&&recipeMatchesExclusions(x,exclusions)&&(plan.diet==="omnivore"||x.diet_type===plan.diet));
           const base=r?number(r.calories):0;
           const budget=profile?.target?(profile.target*(mealWeights[slot.meal]||0)/weightTotal):0;
           const requestedFactor=profile?.target&&base>0?budget/base:1;
@@ -279,14 +283,14 @@
             const grams=number(ing.grams)*factor,name=String(ing.name||"Ingrédient").trim(),key=name.toLocaleLowerCase("fr").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
             if(grams>0){if(!shopping[key])shopping[key]={name,grams:0};shopping[key].grams+=grams;}
           });
-          return '<div class="planner-meal"><div class="planner-meal-head"><span>'+mealLabels[slot.meal]+'</span><span>'+(r?fmt(base*factor)+' kcal prévues':'À compléter')+'</span></div><strong>'+safe(r?.title||"Aucune recette disponible")+'</strong><small>'+(r&&profile?.target?'Quantité calculée : '+fmt(preparedServings)+' portion(s) de recette':r?fmt(base)+' kcal pour la recette standard':'Ajoute une recette de ce type.')+'</small>'+'<details class="planner-recipe-details"><summary>Voir les ingrédients et la préparation</summary><h4>Ingrédients · quantités adaptées</h4>'+(r?(r.ingredients||[]).map(ing=>'<div class="recipe-ingredient"><span>'+safe(ing.name)+'</span><b>'+fmt(number(ing.grams)*factor)+' g</b></div>').join(""):'<p class="muted">Aucun ingrédient renseigné.</p>')+'<h4>Étapes de préparation</h4>'+(r&&r.steps?.length?'<ol class="planner-steps">'+r.steps.map(step=>'<li>'+safe(step.instruction)+(step.duration_minutes?' <small>('+fmt(step.duration_minutes)+' min)</small>':'')+'</li>').join("")+'</ol>':'<p class="muted">Aucune étape de préparation renseignée.</p>')+'</details><select data-plan-date="'+day.date+'" data-plan-meal="'+slot.meal+'"><option value="">Choisir une autre recette…</option>'+choices.map(x=>'<option value="'+x.id+'" '+(x.id===slot.recipeId?"selected":"")+'>'+safe(x.title)+'</option>').join("")+'</select></div>';
+          return '<div class="planner-meal"><div class="planner-meal-head"><span>'+mealLabels[slot.meal]+'</span><span>'+(r?fmt(base*factor)+' kcal prévues':'À compléter')+'</span></div><strong>'+safe(r?.title||"Aucune recette compatible")+'</strong><small>'+(r&&profile?.target?'Quantité calculée : '+fmt(preparedServings)+' portion(s) de recette':r?fmt(base)+' kcal pour la recette standard':'Aucune recette compatible avec tes exclusions pour ce repas.')+'</small>'+(r?'<details class="planner-recipe-details"><summary>Voir les ingrédients et la préparation</summary><h4>Ingrédients · quantités adaptées</h4>'+(r.ingredients||[]).map(ing=>'<div class="recipe-ingredient"><span>'+safe(ing.name)+'</span><b>'+fmt(number(ing.grams)*factor)+' g</b></div>').join("")+'<h4>Étapes de préparation</h4>'+(r.steps?.length?'<ol class="planner-steps">'+r.steps.map(step=>'<li>'+safe(step.instruction)+(step.duration_minutes?' <small>('+fmt(step.duration_minutes)+' min)</small>':'')+'</li>').join("")+'</ol>':'<p class="muted">Aucune étape de préparation renseignée.</p>')+'</details>':'<p class="disclaimer">PULSE ne remplace pas cette recette par un aliment exclu.</p>')+(choices.length?'<select data-plan-date="'+day.date+'" data-plan-meal="'+slot.meal+'"><option value="">Choisir une autre recette sûre…</option>'+choices.map(x=>'<option value="'+x.id+'" '+(x.id===slot.recipeId?"selected":"")+'>'+safe(x.title)+'</option>').join("")+'</select>':'')+'</div>';
         }).join("")+'</div></article>';
     }).join("");
     const list=Object.values(shopping).sort((a,b)=>a.name.localeCompare(b.name,"fr"));
     host.innerHTML=(profile?.target?'<div class="panel planner-calorie-card"><div class="eyebrow">BESOINS DU PROFIL ACTIF</div><strong>'+fmt(profile.target)+' kcal / jour</strong><p class="muted">Maintien estimé : '+fmt(profile.maintenance)+' kcal/jour · poids utilisé : '+fmt(profile.weight)+' kg. Portions calculées pour '+safe(profile.member.firstName||"ce profil")+'.</p><p class="disclaimer">Répartition indicative : petit-déjeuner 25 %, déjeuner 35 %, dîner 30 %, collation 10 %. Les quantités sont ajustées à partir des calories estimées des recettes, pas une prescription nutritionnelle.</p></div>':'<div class="panel planner-calorie-card"><strong>Personnalisation calorique indisponible</strong><p class="muted">'+safe(profile?.reason||"Profil introuvable.")+'</p></div>')+dayHtml+
       '<section class="panel planner-shopping"><div class="eyebrow">LISTE DE COURSES · 7 JOURS</div><h3>Quantités pour '+safe(profile?.member?.firstName||"le profil actif")+'</h3>'+(list.length?list.map(x=>'<div class="recipe-ingredient"><span>'+safe(x.name)+'</span><b>'+fmt(x.grams)+' g</b></div>').join(""):'<p class="muted">Aucun ingrédient disponible dans les recettes prévues.</p>')+'</section>';
   }
-  function updatePlanChoice(date,meal,id){const p=currentPlan();if(!p)return;const d=p.days.find(x=>x.date===date),s=d?.slots.find(x=>x.meal===meal);if(s){s.recipeId=id||null;savePlan(p);notify("Repas mis à jour.");}}
+  function updatePlanChoice(date,meal,id){const p=currentPlan();if(!p)return;const d=p.days.find(x=>x.date===date),s=d?.slots.find(x=>x.meal===meal);if(s){const chosen=recipes.find(x=>x.id===id);if(chosen&&!recipeMatchesExclusions(chosen,readFoodPreferences())){notify("Cette recette contient un aliment exclu de tes préférences.");renderPlan(p);return;}s.recipeId=id||null;savePlan(p);notify("Repas mis à jour.");}}
   $("#open-meal-planner").addEventListener("click",showPlannerModal);$("#edit-meal-plan").addEventListener("click",showPlannerModal);$("#planner-generate-again").addEventListener("click",showPlannerModal);
   $("#weekly-meal-plan").addEventListener("change",e=>{const s=e.target.closest("[data-plan-date]");if(s)updatePlanChoice(s.dataset.planDate,s.dataset.planMeal,s.value)});
   $("#active-member").addEventListener("change",()=>renderPlan());
