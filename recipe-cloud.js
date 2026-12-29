@@ -219,7 +219,8 @@
   $("#open-meal-planner").addEventListener("click",showPlannerModal);$("#edit-meal-plan").addEventListener("click",showPlannerModal);$("#planner-generate-again").addEventListener("click",showPlannerModal);
   $("#weekly-meal-plan").addEventListener("change",e=>{const s=e.target.closest("[data-plan-date]");if(s)updatePlanChoice(s.dataset.planDate,s.dataset.planMeal,s.value)});
   $("#active-member").addEventListener("change",()=>renderPlan());
-\n  $("#recipe-auth-toggle").addEventListener("click",()=>{authMode=authMode==="login"?"signup":"login";authUI()});
+
+  $("#recipe-auth-toggle").addEventListener("click",()=>{authMode=authMode==="login"?"signup":"login";authUI()});
   $("#recipe-auth-form").addEventListener("submit",async e=>{
     e.preventDefault();
     const email=$("#recipe-auth-email").value.trim(),password=$("#recipe-auth-password").value;
