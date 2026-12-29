@@ -7,6 +7,7 @@ const KEY="pulse-prototype-v1",today=()=>new Date().toISOString().slice(0,10),se
  let met=5;
  if(a.type==="Musculation")met=({light:3.5,moderate:5,intense:6}[intensity]||5);
  else if(a.type==="Natation")met=({light:5.5,moderate:7,intense:9}[intensity]||7);
+ else if(a.type==="Corde à sauter")met=({light:8.8,moderate:11.8,intense:12.3}[intensity]||11.8);
  else if(a.type==="Autre")met=({light:3.5,moderate:5,intense:7}[intensity]||5);
  else if(a.type==="Marche"){if(km>0)return Math.round(0.5*kg*km);met=({light:2.8,moderate:3.8,intense:4.8}[intensity]||3.8)}
  else if(a.type==="Course"){if(km>0)return Math.round(kg*km);met=({light:7,moderate:9,intense:11}[intensity]||9)}
