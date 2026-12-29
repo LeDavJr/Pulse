@@ -32,7 +32,7 @@ function makeProgram(settings){
    for(const list of byGroup){if(list[round]&&picked.length<maxExercises){picked.push(list[round]);added=true;}}
    if(!added)break;
   }
-  const exercises=picked.map(e=>({name:e[0],muscle:e[1],sets:Math.max(2,Math.min(4,e[2]+factor)),reps:e[3],rest:e[4]}));
+  const exercises=picked.map(e=>({name:e[0],muscle:e[1],sets:level==="beginner"?(e[2]>=3?3:2):level==="advanced"?4:(e[2]>=3?4:3),reps:e[3],rest:e[4]}));
   return {name,day:days[idx],exercises};
  });
 }
