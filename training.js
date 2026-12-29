@@ -92,11 +92,14 @@ function repCeiling(range){
 }
 function progressionAdvice(data,name,repsRange){
  const logs=historyFor(data,name).filter(x=>Array.isArray(x.sets)&&x.sets.length);
- const target=repCeiling(repsRange);
- if(!logs.length)return {status:"new",title:"Première séance",body:"Enregistre tes charges et répétitions pour que PULSE puisse suivre ta progression.",next:"Choisis une charge qui te permet de respecter la fourchette avec une technique propre et environ 1 à 3 répétitions en réserve."};
+ const nums=String(repsRange||"").match(/\d+/g);
+ const min=nums?.length?Number(nums[0]):8;
+ const max=nums?.length>1?Number(nums[nums.length-1]):min;
+ if(!logs.length)return {status:"new",title:"Première séance",body:"Enregistre tes charges et répétitions pour que PULSE puisse suivre ta progression.",next:"Choisis une charge qui te permet de respecter la fourchette sur toutes les séries, avec une technique propre et environ 1 à 3 répétitions en réserve."};
  const last=logs[0],previous=logs[1];
  const valid=s=>s.sets.length>0&&s.sets.every(x=>Number(x.weight)>0&&Number(x.reps)>0);
- const allAtTop=s=>target!==null&&valid(s)&&s.sets.every(x=>Number(x.reps)>=target);
+ const allAtTop=s=>valid(s)&&s.sets.every(x=>Number(x.reps)>=max);
+ const allInRange=s=>valid(s)&&s.sets.every(x=>Number(x.reps)>=min&&Number(x.reps)<=max);
  const weights=last.sets.map(x=>Number(x.weight)||0);
  const sameLoad=weights.length>0&&weights.every(x=>Math.abs(x-weights[0])<0.001);
  const current=sameLoad?weights[0]:Math.max(...weights);
@@ -104,14 +107,29 @@ function progressionAdvice(data,name,repsRange){
  const upper=/développé|bench|pompes|curl|extension|élévation|pec deck|écartés|oiseau|triceps|biceps|épaules|pull-over/i.test(name);
  const pct=compound?0.05:upper?0.02:0.05;
  const increment=current>0?(compound?Math.max(2.5,Math.round(current*pct/2.5)*2.5):Math.max(0.5,Math.round(current*pct*2)/2)):0;
+ if(!valid(last)){
+  return {status:"hold",title:"Données à compléter",body:"Certaines séries n'ont pas de charge ou de répétitions valides.",next:"Complète toutes les séries lors de la prochaine séance pour obtenir un conseil fiable."};
+ }
  if(allAtTop(last)){
   if(previous&&allAtTop(previous)){
    const suggested=Math.round((current+increment)*2)/2;
    return {status:"increase",title:"Augmentation conseillée",body:"Tu as atteint le haut de la fourchette sur toutes les séries lors de deux séances consécutives.",next:"À la prochaine séance, essaie environ "+suggested+" kg (+"+(suggested-current).toFixed(1)+" kg), si la technique reste propre et qu'il te reste 1 à 2 répétitions en réserve."};
   }
-  return {status:"confirm",title:"Très bonne progression",body:"Toutes les séries ont atteint "+target+" répétitions à la dernière séance.",next:"Garde cette charge une séance de plus. Si tu réussis à nouveau toutes les séries proprement avec 1 à 2 répétitions en réserve, augmente ensuite légèrement."};
+  return {status:"confirm",title:"Très bonne progression",body:"Toutes les séries ont atteint "+max+" répétitions à la dernière séance.",next:"Garde cette charge une séance de plus. Si tu réussis à nouveau toutes les séries proprement avec 1 à 2 répétitions en réserve, augmente ensuite légèrement."};
  }
- return {status:"hold",title:"Consolide cette charge",body:"Tu n'as pas encore atteint le haut de la fourchette sur toutes les séries.",next:"Garde la même charge et essaie d'ajouter 1 répétition sur les séries qui en ont besoin. N'augmente pas tant que toutes les séries ne sont pas maîtrisées."};
+ const reps=last.sets.map(x=>Number(x.reps));
+ const below=reps.filter(x=>x<min).length;
+ const above=reps.filter(x=>x>max).length;
+ if(below>0){
+  return {status:"hold",title:"Conserve cette charge",body:below+" série(s) sur "+reps.length+" sont sous le minimum de "+min+" répétitions. Résultat : "+reps.join(" / ")+".",next:"Reste à "+current+" kg pour le moment. Essaie de gagner progressivement des répétitions sur les séries les plus faibles, sans sacrifier la technique. N'augmente pas la charge."};
+ }
+ if(above>0){
+  return {status:"hold",title:"Garde la charge et stabilise",body:"Certaines séries dépassent la fourchette, mais toutes ne sont pas encore validées de façon homogène.",next:"Conserve "+current+" kg et vise au moins "+max+" répétitions sur chaque série avec une exécution contrôlée avant d'augmenter."};
+ }
+ if(allInRange(last)){
+  return {status:"hold",title:"Consolide tes répétitions",body:"Toutes les séries sont dans la fourchette, mais pas encore toutes au maximum.",next:"Garde "+current+" kg et essaie d'ajouter progressivement 1 répétition aux séries qui en ont besoin. Augmente seulement après avoir atteint "+max+" répétitions sur toutes les séries lors de deux séances consécutives."};
+ }
+ return {status:"hold",title:"Conserve cette charge",body:"Les performances sont encore irrégulières d'une série à l'autre.",next:"Garde "+current+" kg et cherche à améliorer les séries les plus faibles avant d'augmenter."};
 }
 function openAdvice(data,name,repsRange){
  const a=progressionAdvice(data,name,repsRange),modal=document.createElement("div");
