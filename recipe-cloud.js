@@ -205,10 +205,19 @@
   function normalizedFood(value){return String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("fr").replace(/[^a-z0-9]+/g," ").trim()}
   function foodTermsMatch(term,text){
     const needle=normalizedFood(term),hay=normalizedFood(text);
-    return !!needle&&!!hay&&(" "+hay+" ").includes(" "+needle+" ");
+    if(!needle||!hay)return false;
+    const words=hay.split(" "),wanted=needle.split(" ");
+    for(let i=0;i<=words.length-wanted.length;i++){
+      const matched=wanted.every((part,j)=>{
+        const word=words[i+j];
+        return word===part||word===part+"s"||word===part+"x"||(part.endsWith("e")&&(word===part.slice(0,-1)+"es"||word===part.slice(0,-1)+"ee"));
+      });
+      if(matched)return true;
+    }
+    return false;
   }
   function recipeMatchesExclusions(recipe,prefs=readFoodPreferences()){
-    const searchable=[recipe.title,recipe.description,...(recipe.ingredients||[]).map(x=>x.name||"")].join(" ");
+    const searchable=[recipe.title,recipe.description,...(recipe.ingredients||[]).flatMap(x=>[x.name,x.ingredient_name,x.title].filter(Boolean)),...(recipe.category_tags||[])].join(" ");
     const tags=Array.isArray(recipe.allergen_tags)?recipe.allergen_tags.join(" "):"";
     const has=(terms,source)=>(terms||[]).some(term=>foodTermsMatch(term,source));
     return !has(prefs.allergies,searchable)&&!has(prefs.allergies,tags)&&!has(prefs.dislikes,searchable);
