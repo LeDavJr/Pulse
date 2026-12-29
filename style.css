@@ -66,3 +66,6 @@
 .exercise-advice-note{margin-top:18px;padding:13px;border-radius:10px;background:#19231a;font-size:13px}
 .exercise-advice-note p{margin:5px 0 0;font-size:12px}
 @media(max-width:520px){.workout-summary-row{align-items:flex-start}.workout-advice-button{padding:6px 8px}.exercise-advice-modal{padding:17px}}
+
+.workout-save-exercise{margin:8px 0 16px;font-size:12px;padding:8px 12px}
+.workout-save-exercise.is-saved{border-color:#39784b;color:#8ee6a5;background:#192b20}
