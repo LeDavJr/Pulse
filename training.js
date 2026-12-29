@@ -70,7 +70,11 @@ function makeProgram(settings){
    for(const list of byGroup){if(list[round]&&picked.length<maxExercises){picked.push(list[round]);added=true;}}
    if(!added)break;
   }
-  const exercises=picked.map(e=>({name:e[0],muscle:e[1],sets:level==="beginner"?(e[2]>=3?3:2):level==="advanced"?4:(e[2]>=3?4:3),reps:e[3],rest:e[4]}));
+  const exercises=picked.map(e=>{
+   const group=groups.find(g=>(source[g]||[]).includes(e))||groups[0];
+   const compound=/développé couché|développé incliné|développé épaules|squat|presse à cuisses|tirage vertical|rowing|pompes classiques|pompes inclinées|pompes serrées|pike push-ups|fentes arrière|soulevé de terre|hip thrust|traction/i.test(e[0]);
+   return {name:e[0],muscle:e[1],group,kind:compound?"compound":"isolation",sets:level==="beginner"?(e[2]>=3?3:2):level==="advanced"?4:(e[2]>=3?4:3),reps:e[3],rest:e[4]};
+  }).sort((a,b)=>groups.indexOf(a.group)-groups.indexOf(b.group)||(a.kind==="compound"?0:1)-(b.kind==="compound"?0:1));
   return {name,day:days[idx],exercises};
  });
 }
