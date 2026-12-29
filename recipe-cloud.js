@@ -63,9 +63,13 @@
     renderLibrary();
   }
   function ingredientAmount(i, factor=1) {
-    const amount = number(i.quantity) * factor;
-    if (i.unit === "œuf" || i.unit === "œufs") return fmt(amount) + (Math.abs(amount-1)<0.001 ? " œuf" : " œufs");
-    return fmt(number(i.grams) * factor) + " g";
+    const grams = number(i.grams) * factor;
+    const isEgg = /\bœufs?\b|\boeufs?\b/i.test(String(i.name || ""));
+    if (isEgg && grams > 0) {
+      const count = Math.ceil(grams / 50);
+      return count + (count === 1 ? " œuf" : " œufs");
+    }
+    return fmt(grams) + " g";
   }
   function renderLibrary() {
     const q = ($("#recipe-filter-search").value || "").trim().toLocaleLowerCase("fr");
