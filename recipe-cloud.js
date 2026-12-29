@@ -205,15 +205,56 @@
       }days.push({date,slots});
     }return{weekStart,diet:prefs.diet,goal:prefs.goal,meals:prefs.meals,days,updatedAt:new Date().toISOString()};
   }
+  function activeProfileNeeds(){
+    try{
+      const data=JSON.parse(localStorage.getItem("pulse-prototype-v1")||"{}");
+      const m=(data.members||[]).find(x=>x.id===($("#active-member")?.value||data.activeId))||(data.members||[])[0];
+      if(!m)return null;
+      const age=(()=>{if(!m.birthDate)return null;const b=new Date(m.birthDate),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))a--;return a})();
+      const weight=number((m.weighIns||[]).slice().sort((a,b)=>a.date.localeCompare(b.date)).at(-1)?.weight||m.weight);
+      const height=number(m.height),activity=number(m.activity||1.2);
+      if(age===null||!weight||!height||!m.sex)return {member:m,age,weight,target:null,maintenance:null,reason:"Complète la date de naissance, le sexe, la taille et le poids dans le profil."};
+      if(age<18)return {member:m,age,weight,target:null,maintenance:null,reason:"Pour les moins de 18 ans, PULSE n'ajuste pas automatiquement les portions à un objectif calorique."};
+      const bmr=10*weight+6.25*height-5*age+(m.sex==="male"?5:-161),maintenance=Math.round(bmr*activity);
+      let target=maintenance;
+      if(m.goal==="lose"){
+        const requested=Math.max(0,number(m.monthlyRate||1))*7700/30;
+        const maxDeficit=Math.min(maintenance*.2,weight*.04*7700/30);
+        target=maintenance-Math.round(Math.min(requested,maxDeficit));
+      }else if(m.goal==="gain")target=maintenance+200;
+      if(m.customCalories)target=number(m.customCalories);
+      return {member:m,age,weight,target,maintenance,reason:""};
+    }catch(e){return null}
+  }
+  const mealWeights={breakfast:.25,lunch:.35,dinner:.30,snack:.10};
   function renderPlan(plan=currentPlan()){
     const host=$("#weekly-meal-plan");if(!host)return;
+    const profile=activeProfileNeeds();
     if(!plan){$("#planner-week-title").textContent="Aucun planning créé";$("#planner-week-copy").textContent="Ouvre « Planning recettes » depuis la bibliothèque pour composer ta semaine.";host.innerHTML='<div class="empty-note">Ton planning apparaîtra ici après sa création.</div>';return;}
     $("#planner-week-title").textContent="Du "+dateLabel(plan.weekStart)+" au "+dateLabel(shiftDate(plan.weekStart,6));
-    $("#planner-week-copy").textContent="Régime : "+plan.diet+" · Objectif : "+({loss:"perte de poids",maintain:"maintien",gain:"prise de masse"}[plan.goal]||plan.goal);
-    host.innerHTML=plan.days.map(day=>'<article class="planner-day"><h3>'+safe(dateLabel(day.date))+'</h3><div class="planner-meals">'+day.slots.map(slot=>{
-      const r=recipes.find(x=>x.id===slot.recipeId),opts=recipes.filter(x=>x.meal_type===slot.meal&&(plan.diet==="omnivore"||x.diet_type===plan.diet)),choices=opts.length?opts:recipes.filter(x=>x.meal_type===slot.meal);
-      return '<div class="planner-meal"><div class="planner-meal-head"><span>'+mealLabels[slot.meal]+'</span><span>'+(r?fmt(number(r.calories)/Math.max(1,number(r.servings)))+' kcal/portion':'À compléter')+'</span></div><strong>'+safe(r?.title||"Aucune recette disponible")+'</strong><small>'+safe(r?.diet_type||"Ajoute une recette de ce type.")+'</small><select data-plan-date="'+day.date+'" data-plan-meal="'+slot.meal+'"><option value="">Choisir une autre recette…</option>'+choices.map(x=>'<option value="'+x.id+'" '+(x.id===slot.recipeId?"selected":"")+'>'+safe(x.title)+'</option>').join("")+'</select></div>';
-    }).join("")+'</div></article>').join("");
+    $("#planner-week-copy").textContent="Profil : "+(profile?.member?.firstName||"Profil actif")+" · Régime : "+plan.diet+" · Objectif : "+({loss:"perte de poids",maintain:"maintien",gain:"prise de masse"}[plan.goal]||plan.goal);
+    const validMeals=plan.meals||mealOrder,weightTotal=validMeals.reduce((n,m)=>n+(mealWeights[m]||0),0)||1;
+    let shopping={};
+    const dayHtml=plan.days.map(day=>{
+      const slots=day.slots.filter(slot=>slot.recipeId).map(slot=>({slot,recipe:recipes.find(x=>x.id===slot.recipeId)})).filter(x=>x.recipe);
+      const baseTotal=slots.reduce((n,x)=>n+number(x.recipe.calories)/Math.max(1,number(x.recipe.servings)),0);
+      return '<article class="planner-day"><h3>'+safe(dateLabel(day.date))+'</h3>'+
+        (profile?.target?'<p class="planner-target">Objectif profil : '+fmt(profile.target)+' kcal/jour · recettes prévues : '+fmt(baseTotal)+' kcal avant ajustement</p>':'<p class="planner-target">'+safe(profile?.reason||"Complète ton profil pour calculer les portions.")+'</p>')+
+        '<div class="planner-meals">'+day.slots.map(slot=>{
+          const r=recipes.find(x=>x.id===slot.recipeId),opts=recipes.filter(x=>x.meal_type===slot.meal&&(plan.diet==="omnivore"||x.diet_type===plan.diet)),choices=opts.length?opts:recipes.filter(x=>x.meal_type===slot.meal);
+          const base=r?number(r.calories)/Math.max(1,number(r.servings)):0;
+          const budget=profile?.target?(profile.target*(mealWeights[slot.meal]||0)/weightTotal):0;
+          const factor=profile?.target&&base>0?budget/base:1;
+          if(r)(r.ingredients||[]).forEach(ing=>{
+            const grams=number(ing.grams)*factor,name=String(ing.name||"Ingrédient").trim(),key=name.toLocaleLowerCase("fr").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+            if(grams>0){if(!shopping[key])shopping[key]={name,grams:0};shopping[key].grams+=grams;}
+          });
+          return '<div class="planner-meal"><div class="planner-meal-head"><span>'+mealLabels[slot.meal]+'</span><span>'+(r?fmt(base*factor)+' kcal prévues':'À compléter')+'</span></div><strong>'+safe(r?.title||"Aucune recette disponible")+'</strong><small>'+(r&&profile?.target?'Portion ajustée : ×'+fmt(factor):r?fmt(base)+' kcal/portion standard':'Ajoute une recette de ce type.')+'</small><details><summary>Quantités pour cette personne</summary>'+(r?(r.ingredients||[]).map(ing=>'<div class="recipe-ingredient"><span>'+safe(ing.name)+'</span><b>'+fmt(number(ing.grams)*factor)+' g</b></div>').join(""):'')+'</details><select data-plan-date="'+day.date+'" data-plan-meal="'+slot.meal+'"><option value="">Choisir une autre recette…</option>'+choices.map(x=>'<option value="'+x.id+'" '+(x.id===slot.recipeId?"selected":"")+'>'+safe(x.title)+'</option>').join("")+'</select></div>';
+        }).join("")+'</div></article>';
+    }).join("");
+    const list=Object.values(shopping).sort((a,b)=>a.name.localeCompare(b.name,"fr"));
+    host.innerHTML=(profile?.target?'<div class="panel planner-calorie-card"><div class="eyebrow">BESOINS DU PROFIL ACTIF</div><strong>'+fmt(profile.target)+' kcal / jour</strong><p class="muted">Maintien estimé : '+fmt(profile.maintenance)+' kcal/jour · poids utilisé : '+fmt(profile.weight)+' kg. Portions calculées pour '+safe(profile.member.firstName||"ce profil")+'.</p><p class="disclaimer">Répartition indicative : petit-déjeuner 25 %, déjeuner 35 %, dîner 30 %, collation 10 %. Les quantités sont ajustées à partir des calories estimées des recettes, pas d'une prescription nutritionnelle.</p></div>':'<div class="panel planner-calorie-card"><strong>Personnalisation calorique indisponible</strong><p class="muted">'+safe(profile?.reason||"Profil introuvable.")+'</p></div>')+dayHtml+
+      '<section class="panel planner-shopping"><div class="eyebrow">LISTE DE COURSES · 7 JOURS</div><h3>Quantités pour '+safe(profile?.member?.firstName||"le profil actif")+'</h3>'+(list.length?list.map(x=>'<div class="recipe-ingredient"><span>'+safe(x.name)+'</span><b>'+fmt(x.grams)+' g</b></div>').join(""):'<p class="muted">Aucun ingrédient disponible dans les recettes prévues.</p>')+'</section>';
   }
   function updatePlanChoice(date,meal,id){const p=currentPlan();if(!p)return;const d=p.days.find(x=>x.date===date),s=d?.slots.find(x=>x.meal===meal);if(s){s.recipeId=id||null;savePlan(p);notify("Repas mis à jour.");}}
   $("#open-meal-planner").addEventListener("click",showPlannerModal);$("#edit-meal-plan").addEventListener("click",showPlannerModal);$("#planner-generate-again").addEventListener("click",showPlannerModal);
