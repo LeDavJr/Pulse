@@ -69,3 +69,17 @@
 
 .workout-save-exercise{margin:8px 0 16px;font-size:12px;padding:8px 12px}
 .workout-save-exercise.is-saved{border-color:#39784b;color:#8ee6a5;background:#192b20}
+
+.workout-row-actions{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.workout-help-button{border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--text);padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer}
+.exercise-help-modal{max-width:680px}
+.exercise-help-block{padding:15px 0;border-bottom:1px solid var(--line)}
+.exercise-help-block:last-child{border-bottom:0}
+.exercise-help-block h3{font-size:15px;margin:0 0 11px}
+.exercise-help-empty{min-height:90px;display:grid;place-items:center;padding:18px;border:1px dashed var(--line);border-radius:12px;background:rgba(255,255,255,.025);color:var(--muted);font-size:13px;text-align:center}
+.exercise-target-list{display:flex;flex-wrap:wrap;gap:8px}
+.exercise-target{padding:7px 10px;border-radius:20px;background:#202820;color:var(--muted);font-size:12px}
+.exercise-target.primary{background:#203b27;color:#a8ed77;font-weight:750}
+.exercise-machine-image{display:block;width:100%;max-height:300px;object-fit:contain;border-radius:12px;background:#101512}
+.exercise-help-link{display:inline-block;margin-top:10px;color:var(--green);font-size:13px;font-weight:700}
+@media(max-width:520px){.workout-row-actions{gap:5px}.workout-help-button,.workout-advice-button{padding:6px 8px;font-size:11px}}
