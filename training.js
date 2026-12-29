@@ -12,6 +12,16 @@ const library={
  core:[["Gainage","Abdominaux",2,"30–45 s","45 s"],["Dead bug","Stabilité du tronc",2,"10 / côté","45 s"]]
 };
 const basicAllowed=["Développé couché guidé ou barre","Développé incliné haltères","Rowing haltère un bras","Curl haltères","Curl marteau","Extension triceps à la poulie","Élévations latérales","Squat guidé ou goblet squat","Presse à cuisses","Leg curl","Hip thrust machine","Gainage","Dead bug"];
+const homeLibrary={
+ chest:[["Pompes classiques","Pectoraux",3,"8–15","60 s"],["Pompes inclinées (mains sur support stable)","Pectoraux",3,"10–15","60 s"],["Pompes serrées","Pectoraux / triceps",2,"6–12","60 s"]],
+ back:[["Rowing sous table très stable","Dos",3,"6–12","90 s"],["Superman alterné","Dos",2,"12–15","45 s"],["Y-T-W au sol","Haut du dos",2,"10–12","45 s"]],
+ shoulder:[["Pike push-ups adaptées","Épaules",3,"6–10","75 s"],["Élévations latérales avec bouteilles","Épaules",2,"12–20","45 s"],["Cercles de bras contrôlés","Épaules",2,"30–45 s","45 s"]],
+ biceps:[["Curl avec sac à dos chargé","Biceps",3,"10–15","60 s"],["Curl isométrique avec serviette","Biceps",2,"20–30 s","45 s"]],
+ triceps:[["Pompes serrées adaptées","Triceps",3,"8–12","60 s"],["Extension triceps au-dessus de la tête avec sac léger","Triceps",2,"10–15","60 s"]],
+ legs:[["Squat au poids du corps","Quadriceps / fessiers",3,"12–20","75 s"],["Fentes arrière alternées","Quadriceps / fessiers",3,"10–12 / côté","75 s"],["Pont fessier","Fessiers",3,"12–20","60 s"],["Soulevé de terre une jambe au poids du corps","Ischio-jambiers / équilibre",2,"10 / côté","60 s"],["Mollets debout","Mollets",3,"15–25","45 s"],["Chaise contre un mur","Quadriceps",2,"30–45 s","60 s"]],
+ core:[["Gainage avant","Abdominaux",3,"30–45 s","45 s"],["Gainage latéral","Obliques",2,"20–40 s / côté","45 s"],["Dead bug","Stabilité du tronc",2,"10 / côté","45 s"],["Bird dog","Stabilité du tronc",2,"10 / côté","45 s"]]
+};
+
 function templates(n){
  if(n===2)return [["Full body A",["chest","back","legs","shoulder","triceps","core"]],["Full body B",["legs","back","chest","biceps","shoulder","core"]]];
  if(n===3)return [["Full body A",["legs","chest","back","shoulder","triceps","core"]],["Full body B",["legs","back","chest","biceps","shoulder","core"]],["Full body C",["legs","chest","back","biceps","triceps","core"]]];
@@ -24,7 +34,8 @@ function makeProgram(settings){
  const maxExercises=mins<=30?4:mins<=45?5:mins<=60?6:mins<=75?7:mins<=90?8:9;
  const factor=level==="beginner"?-1:level==="intermediate"?0:1;
  return types.map(([name,groups],idx)=>{
-  const byGroup=groups.map(group=>(library[group]||[]).filter(e=>settings.equipment!=="basic"||basicAllowed.includes(e[0])));
+  const source=settings.equipment==="home"?homeLibrary:library;
+  const byGroup=groups.map(group=>(source[group]||[]).filter(e=>settings.equipment!=="basic"||basicAllowed.includes(e[0])));
   let picked=byGroup.map(list=>list[0]).filter(Boolean);
   // Add a second movement to larger sessions, distributing volume across muscle groups.
   for(let round=1;picked.length<maxExercises;round++){
