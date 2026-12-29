@@ -22,13 +22,17 @@ function templates(n){
 function makeProgram(settings){
  const count=Number(settings.frequency),mins=Number(settings.duration),level=settings.level,types=templates(count);
  const maxExercises=mins<=30?4:mins<=45?5:mins<=60?6:mins<=75?7:mins<=90?8:9;
- const factor=level==="beginner"?0:level==="intermediate"?0:1;
+ const factor=level==="beginner"?-1:level==="intermediate"?0:1;
  return types.map(([name,groups],idx)=>{
-  let exercises=[];
-  groups.forEach(group=>(library[group]||[]).forEach(e=>{if(settings.equipment==="basic"&&!basicAllowed.includes(e[0]))return;exercises.push(e)}));
-  // Prioritize compound movements, then trim the session to its selected duration.
-  exercises=exercises.slice(0,maxExercises);
-  exercises=exercises.map((e,i)=>({name:e[0],muscle:e[1],sets:Math.min(4,e[2]+factor),reps:e[3],rest:e[4]}));
+  const byGroup=groups.map(group=>(library[group]||[]).filter(e=>settings.equipment!=="basic"||basicAllowed.includes(e[0])));
+  let picked=byGroup.map(list=>list[0]).filter(Boolean);
+  // Add a second movement to larger sessions, distributing volume across muscle groups.
+  for(let round=1;picked.length<maxExercises;round++){
+   let added=false;
+   for(const list of byGroup){if(list[round]&&picked.length<maxExercises){picked.push(list[round]);added=true;}}
+   if(!added)break;
+  }
+  const exercises=picked.map(e=>({name:e[0],muscle:e[1],sets:Math.max(2,Math.min(4,e[2]+factor)),reps:e[3],rest:e[4]}));
   return {name,day:days[idx],exercises};
  });
 }
