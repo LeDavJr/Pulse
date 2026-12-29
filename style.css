@@ -22,3 +22,19 @@
 .measurements-block{grid-column:1/-1;border-top:1px solid var(--line);padding-top:22px;margin-top:8px}.measurements-block h3{margin:7px 0}.measurements-block>.muted{margin:0 0 16px}.measurements-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.measurements-grid label{min-width:0}@media(max-width:850px){.measurements-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.measurements-grid{grid-template-columns:1fr}}
 
 .workout-track-title{align-items:flex-start}.workout-help-button{flex:0 0 auto;padding:7px 13px;font-size:12px}.workout-help-panel{display:flex;flex-wrap:wrap;gap:10px;padding:12px;margin:9px 0;background:var(--surface-2);border:1px solid var(--line);border-radius:10px}.workout-help-panel[hidden]{display:none}.workout-help-panel p{flex-basis:100%;margin:0;color:var(--muted);font-size:12px;line-height:1.5}.workout-help-panel a{font-size:12px;font-weight:650;color:var(--green);text-decoration:underline;text-underline-offset:3px}
+
+/* Lecteur des démonstrations d'exercices */
+.exercise-demo-backdrop{position:fixed;inset:0;z-index:50;background:#000c;display:grid;place-items:center;padding:18px}
+.exercise-demo-modal{width:min(760px,100%);max-height:92vh;overflow:auto;background:#171d18;border:1px solid #3a493b;border-radius:17px;padding:22px;box-shadow:0 24px 80px #000b}
+.exercise-demo-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:16px}
+.exercise-demo-head h2{font:800 22px var(--display);margin:6px 0}
+.exercise-demo-close{width:38px;height:38px;border:1px solid var(--line);border-radius:9px;background:#111813;color:var(--text);font-size:25px;cursor:pointer}
+.exercise-demo-content{min-height:220px}
+.exercise-demo-placeholder{padding:22px;border:1px solid var(--line);border-radius:13px;background:#111813}
+.exercise-demo-icon{width:54px;height:54px;border-radius:15px;display:grid;place-items:center;background:#293b27;color:var(--green);font:800 20px var(--display)}
+.exercise-demo-placeholder h3{margin:15px 0 7px}
+.exercise-demo-placeholder p,.exercise-demo-steps{font-size:13px;line-height:1.6;color:var(--muted)}
+.exercise-demo-steps{margin-top:18px;padding:14px;border-radius:10px;background:#19231a;color:#c4cec1}
+.exercise-demo-steps b{color:var(--green)}
+.exercise-demo-steps ol{padding-left:20px;margin-bottom:0}
+.exercise-demo-video{display:block;width:100%;max-height:65vh;aspect-ratio:16/9;background:#080b09;border-radius:12px}
