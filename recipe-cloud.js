@@ -64,7 +64,7 @@
   }
   function ingredientAmount(i, factor=1) {
     const grams = number(i.grams) * factor;
-    const isEgg = /\bœufs?\b|\boeufs?\b/i.test(String(i.name || ""));
+    const isEgg = /œuf|oeuf/i.test(String(i.name || ""));
     if (isEgg && grams > 0) {
       const count = Math.ceil(grams / 50);
       return count + (count === 1 ? " œuf" : " œufs");
