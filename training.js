@@ -155,7 +155,7 @@ function makeProgram(settings){
 }
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch{return {}}}
 function activeId(){return $("#active-member")?.value||"default"}
-function save(data){const all=load();all[activeId()]=data;localStorage.setItem(KEY,JSON.stringify(all));window.PULSE_AUTH?.persist()}
+function save(data){const all=load();all[activeId()]=data;localStorage.setItem(KEY,JSON.stringify(all));window.PULSE_AUTH?.persist();window.dispatchEvent(new Event("pulse-workout-update"))}
 function historyFor(data,name){
  const entries=(data.history||[]).flatMap(h=>(h.exercises||[]).filter(x=>x.name===name).map(x=>({...x,date:h.date,session:h.session})));
  const draft=data.inProgress?.exercises?.[name];
