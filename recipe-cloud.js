@@ -195,12 +195,24 @@
     $("#planner-cancel").onclick=()=>modal.remove();modal.addEventListener("click",e=>{if(e.target===modal)modal.remove()});
   }
   function buildPlan(weekStart,prefs){
-    const used=new Set(),days=[];
+    const used=new Set(),days=[],profile=activeProfileNeeds();
+    const mealTotal=prefs.meals.reduce((n,m)=>n+(mealWeights[m]||0),0)||1;
     for(let i=0;i<7;i++){const date=shiftDate(weekStart,i),slots=[];
-      for(const meal of prefs.meals){let candidates=recipes.filter(r=>r.meal_type===meal&&(prefs.diet==="omnivore"||r.diet_type===prefs.diet)&&(r.goal_tags||[]).includes(prefs.goal));
+      for(const meal of prefs.meals){
+        let candidates=recipes.filter(r=>r.meal_type===meal&&(prefs.diet==="omnivore"||r.diet_type===prefs.diet)&&(r.goal_tags||[]).includes(prefs.goal));
         if(!candidates.length)candidates=recipes.filter(r=>r.meal_type===meal&&(prefs.diet==="omnivore"||r.diet_type===prefs.diet));
         if(!candidates.length)candidates=recipes.filter(r=>r.meal_type===meal);
-        const fresh=candidates.filter(r=>!used.has(r.id)),pool=fresh.length?fresh:candidates,chosen=pool.length?pool[Math.floor(Math.random()*pool.length)]:null;
+        const fresh=candidates.filter(r=>!used.has(r.id)),pool=fresh.length?fresh:candidates;
+        const budget=profile?.target?profile.target*(mealWeights[meal]||0)/mealTotal:0;
+        const scored=pool.map(recipe=>{
+          const kcal=number(recipe.calories)/Math.max(1,number(recipe.servings));
+          const ratio=budget>0&&kcal>0?budget/kcal:1;
+          return {recipe,ratio,feasible:ratio>=.75&&ratio<=1.35,score:Math.abs(Math.log(Math.max(.01,ratio)))};
+        });
+        const feasible=scored.filter(x=>x.feasible).sort((a,b)=>a.score-b.score);
+        const ranked=feasible.length?feasible:scored.sort((a,b)=>a.score-b.score);
+        const shortlist=ranked.slice(0,Math.min(3,ranked.length));
+        const chosen=shortlist.length?shortlist[Math.floor(Math.random()*shortlist.length)].recipe:null;
         if(chosen)used.add(chosen.id);slots.push({meal,recipeId:chosen?.id||null});
       }days.push({date,slots});
     }return{weekStart,diet:prefs.diet,goal:prefs.goal,meals:prefs.meals,days,updatedAt:new Date().toISOString()};
@@ -244,12 +256,14 @@
           const r=recipes.find(x=>x.id===slot.recipeId),opts=recipes.filter(x=>x.meal_type===slot.meal&&(plan.diet==="omnivore"||x.diet_type===plan.diet)),choices=opts.length?opts:recipes.filter(x=>x.meal_type===slot.meal);
           const base=r?number(r.calories)/Math.max(1,number(r.servings)):0;
           const budget=profile?.target?(profile.target*(mealWeights[slot.meal]||0)/weightTotal):0;
-          const factor=profile?.target&&base>0?budget/base:1;
+          const requestedFactor=profile?.target&&base>0?budget/base:1;
+          const factor=profile?.target&&base>0?Math.max(.75,Math.min(1.35,requestedFactor)):1;
+          const portionLimited=profile?.target&&base>0&&(requestedFactor<.75||requestedFactor>1.35);
           if(r)(r.ingredients||[]).forEach(ing=>{
             const grams=number(ing.grams)*factor,name=String(ing.name||"Ingrédient").trim(),key=name.toLocaleLowerCase("fr").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
             if(grams>0){if(!shopping[key])shopping[key]={name,grams:0};shopping[key].grams+=grams;}
           });
-          return '<div class="planner-meal"><div class="planner-meal-head"><span>'+mealLabels[slot.meal]+'</span><span>'+(r?fmt(base*factor)+' kcal prévues':'À compléter')+'</span></div><strong>'+safe(r?.title||"Aucune recette disponible")+'</strong><small>'+(r&&profile?.target?'Portion ajustée : ×'+fmt(factor):r?fmt(base)+' kcal/portion standard':'Ajoute une recette de ce type.')+'</small><details class="planner-recipe-details"><summary>Voir les ingrédients et la préparation</summary><h4>Ingrédients · quantités adaptées</h4>'+(r?(r.ingredients||[]).map(ing=>'<div class="recipe-ingredient"><span>'+safe(ing.name)+'</span><b>'+fmt(number(ing.grams)*factor)+' g</b></div>').join(""):'<p class="muted">Aucun ingrédient renseigné.</p>')+'<h4>Étapes de préparation</h4>'+(r&&r.steps?.length?'<ol class="planner-steps">'+r.steps.map(step=>'<li>'+safe(step.instruction)+(step.duration_minutes?' <small>('+fmt(step.duration_minutes)+' min)</small>':'')+'</li>').join("")+'</ol>':'<p class="muted">Aucune étape de préparation renseignée.</p>')+'</details><select data-plan-date="'+day.date+'" data-plan-meal="'+slot.meal+'"><option value="">Choisir une autre recette…</option>'+choices.map(x=>'<option value="'+x.id+'" '+(x.id===slot.recipeId?"selected":"")+'>'+safe(x.title)+'</option>').join("")+'</select></div>';
+          return '<div class="planner-meal"><div class="planner-meal-head"><span>'+mealLabels[slot.meal]+'</span><span>'+(r?fmt(base*factor)+' kcal prévues':'À compléter')+'</span></div><strong>'+safe(r?.title||"Aucune recette disponible")+'</strong><small>'+(r&&profile?.target?'Portion '+(portionLimited?'plafonnée':'ajustée')+' : ×'+fmt(factor):r?fmt(base)+' kcal/portion standard':'Ajoute une recette de ce type.')+'</small>'+(portionLimited?'<p class="muted planner-portion-warning">La recette ne correspond pas assez au budget de ce repas : PULSE limite la portion et ne force pas une quantité excessive. Le total journalier peut donc être inférieur à l’objectif.</p>':'')+'<details class="planner-recipe-details"><summary>Voir les ingrédients et la préparation</summary><h4>Ingrédients · quantités adaptées</h4>'+(r?(r.ingredients||[]).map(ing=>'<div class="recipe-ingredient"><span>'+safe(ing.name)+'</span><b>'+fmt(number(ing.grams)*factor)+' g</b></div>').join(""):'<p class="muted">Aucun ingrédient renseigné.</p>')+'<h4>Étapes de préparation</h4>'+(r&&r.steps?.length?'<ol class="planner-steps">'+r.steps.map(step=>'<li>'+safe(step.instruction)+(step.duration_minutes?' <small>('+fmt(step.duration_minutes)+' min)</small>':'')+'</li>').join("")+'</ol>':'<p class="muted">Aucune étape de préparation renseignée.</p>')+'</details><select data-plan-date="'+day.date+'" data-plan-meal="'+slot.meal+'"><option value="">Choisir une autre recette…</option>'+choices.map(x=>'<option value="'+x.id+'" '+(x.id===slot.recipeId?"selected":"")+'>'+safe(x.title)+'</option>').join("")+'</select></div>';
         }).join("")+'</div></article>';
     }).join("");
     const list=Object.values(shopping).sort((a,b)=>a.name.localeCompare(b.name,"fr"));
