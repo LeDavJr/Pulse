@@ -3,12 +3,12 @@
 const KEY="pulse-workout-v1", $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const days=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
 const library={
- chest:[["Développé couché guidé ou barre","Pectoraux",3,"8–10","90 s"],["Développé incliné haltères","Haut des pectoraux",3,"8–12","90 s"],["Pec deck","Pectoraux",2,"12–15","60 s"],["Écartés poulie","Pectoraux",2,"12–15","60 s"]],
- back:[["Tirage vertical poitrine","Dos",3,"8–12","90 s"],["Rowing assis poulie","Dos",3,"8–12","90 s"],["Rowing haltère un bras","Dos",2,"10–12 / côté","75 s"],["Pull-over poulie","Dos",2,"12–15","60 s"]],
- shoulder:[["Développé épaules machine","Épaules",2,"8–12","90 s"],["Élévations latérales","Épaules",3,"12–20","60 s"],["Oiseau machine ou poulie","Arrière d’épaule",2,"12–15","60 s"]],
- biceps:[["Curl haltères","Biceps",3,"8–12","60 s"],["Curl pupitre","Biceps",2,"10–12","60 s"],["Curl marteau","Biceps / avant-bras",2,"10–12","60 s"]],
- triceps:[["Extension triceps à la poulie","Triceps",3,"10–15","60 s"],["Extension au-dessus de la tête à la corde","Triceps",2,"10–12","60 s"]],
- legs:[["Presse à cuisses","Quadriceps / fessiers",3,"10–12","120 s"],["Squat guidé ou goblet squat","Quadriceps / fessiers",3,"8–12","120 s"],["Leg curl","Ischio-jambiers",3,"10–15","75 s"],["Leg extension","Quadriceps",2,"12–15","60 s"],["Hip thrust machine","Fessiers",2,"10–12","90 s"],["Mollets à la presse","Mollets",2,"12–20","60 s"]],
+ chest:[["Développé couché guidé ou barre","Pectoraux",3,"8–10","90 s"],["Développé incliné haltères","Haut des pectoraux",3,"8–12","90 s"],["Pec deck","Pectoraux",2,"12–15","60 s"],["Écartés poulie","Pectoraux",2,"12–15","60 s"],["Développé convergent machine","Pectoraux",3,"8–12","90 s"],["Développé incliné guidé","Haut des pectoraux",3,"8–12","90 s"],["Écartés haltères","Pectoraux",2,"10–15","60 s"],["Pompes lestées ou assistées","Pectoraux",2,"8–15","60 s"]],
+ back:[["Tirage vertical poitrine","Dos",3,"8–12","90 s"],["Rowing assis poulie","Dos",3,"8–12","90 s"],["Rowing haltère un bras","Dos",2,"10–12 / côté","75 s"],["Pull-over poulie","Dos",2,"12–15","60 s"],["Tractions assistées","Dos",3,"6–10","120 s"],["Rowing poitrine appuyée","Dos",3,"8–12","90 s"],["Tirage horizontal prise neutre","Dos",3,"10–12","90 s"],["Rowing barre guidée","Dos",3,"8–12","90 s"],["Tirage bras tendus à la poulie","Dos",2,"12–15","60 s"]],
+ shoulder:[["Développé épaules machine","Épaules",2,"8–12","90 s"],["Élévations latérales","Épaules",3,"12–20","60 s"],["Oiseau machine ou poulie","Arrière d’épaule",2,"12–15","60 s"],["Développé haltères assis","Épaules",3,"8–12","90 s"],["Élévations latérales à la poulie","Épaules",2,"12–20","60 s"],["Oiseau haltères buste penché","Arrière d’épaule",2,"12–15","60 s"],["Face pull","Arrière d’épaule",2,"12–15","60 s"]],
+ biceps:[["Curl haltères","Biceps",3,"8–12","60 s"],["Curl pupitre","Biceps",2,"10–12","60 s"],["Curl marteau","Biceps / avant-bras",2,"10–12","60 s"],["Curl barre EZ","Biceps",3,"8–12","75 s"],["Curl incliné haltères","Biceps",2,"10–12","60 s"],["Curl câble derrière le corps","Biceps",2,"12–15","60 s"],["Curl marteau corde","Biceps / avant-bras",2,"10–15","60 s"]],
+ triceps:[["Extension triceps à la poulie","Triceps",3,"10–15","60 s"],["Extension au-dessus de la tête à la corde","Triceps",2,"10–12","60 s"],["Développé couché prise serrée","Triceps",3,"6–10","90 s"],["Barre au front EZ","Triceps",2,"8–12","75 s"],["Extension unilatérale poulie","Triceps",2,"12–15","60 s"],["Dips assistés","Triceps",2,"8–12","90 s"]],
+ legs:[["Presse à cuisses","Quadriceps / fessiers",3,"10–12","120 s"],["Squat guidé ou goblet squat","Quadriceps / fessiers",3,"8–12","120 s"],["Leg curl","Ischio-jambiers",3,"10–15","75 s"],["Leg extension","Quadriceps",2,"12–15","60 s"],["Hip thrust machine","Fessiers",2,"10–12","90 s"],["Mollets à la presse","Mollets",2,"12–20","60 s"],["Squat hack","Quadriceps / fessiers",3,"8–12","120 s"],["Soulevé de terre roumain haltères","Ischio-jambiers / fessiers",3,"8–12","120 s"],["Leg curl assis","Ischio-jambiers",2,"10–15","75 s"],["Fentes bulgares","Quadriceps / fessiers",2,"8–12 / côté","90 s"],["Abducteurs machine","Fessiers",2,"12–20","60 s"],["Mollets debout machine","Mollets",2,"12–20","60 s"]],
  core:[["Gainage","Abdominaux",2,"30–45 s","45 s"],["Dead bug","Stabilité du tronc",2,"10 / côté","45 s"]]
 };
 const basicAllowed=["Développé couché guidé ou barre","Développé incliné haltères","Rowing haltère un bras","Curl haltères","Curl marteau","Extension triceps à la poulie","Élévations latérales","Squat guidé ou goblet squat","Presse à cuisses","Leg curl","Hip thrust machine","Gainage","Dead bug"];
@@ -63,11 +63,18 @@ function makeProgram(settings){
  return types.map(([name,groups],idx)=>{
   const source=settings.equipment==="home"?homeLibrary:library;
   const byGroup=groups.map(group=>(source[group]||[]).filter(e=>settings.equipment!=="basic"||basicAllowed.includes(e[0])));
-  let picked=byGroup.map(list=>list[0]).filter(Boolean);
-  // Add a second movement to larger sessions, distributing volume across muscle groups.
+  const variant=settings.variant||"1";
+  const variantNumber=variant==="mix"?(idx%3):Math.max(0,Math.min(2,Number(variant)-1));
+  const rotated=byGroup.map((list,groupIndex)=>{
+   if(!list.length)return [];
+   const offset=(variantNumber+groupIndex)%list.length;
+   return list.map((_,n)=>list[(n+offset)%list.length]);
+  });
+  let picked=rotated.map(list=>list[0]).filter(Boolean);
+  // Complète chaque groupe avec des variantes différentes selon le programme choisi.
   for(let round=1;picked.length<maxExercises;round++){
    let added=false;
-   for(const list of byGroup){if(list[round]&&picked.length<maxExercises){picked.push(list[round]);added=true;}}
+   for(const list of rotated){if(list[round]&&picked.length<maxExercises){picked.push(list[round]);added=true;}}
    if(!added)break;
   }
   const exercises=picked.map(e=>{
