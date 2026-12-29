@@ -100,9 +100,10 @@ function progressionAdvice(data,name,repsRange){
  const weights=last.sets.map(x=>Number(x.weight)||0);
  const sameLoad=weights.length>0&&weights.every(x=>Math.abs(x-weights[0])<0.001);
  const current=sameLoad?weights[0]:Math.max(...weights);
+ const compound=/développé couché|bench|squat|presse|tirage|rowing|soulevé|hip thrust|deadlift/i.test(name);
  const upper=/développé|bench|pompes|curl|extension|élévation|pec deck|écartés|oiseau|triceps|biceps|épaules|pull-over/i.test(name);
- const pct=upper?0.025:0.05;
- const increment=current>0?Math.max(upper?0.5:1,Math.round(current*pct*2)/2):0;
+ const pct=compound?0.05:upper?0.02:0.05;
+ const increment=current>0?(compound?Math.max(2.5,Math.round(current*pct/2.5)*2.5):Math.max(0.5,Math.round(current*pct*2)/2)):0;
  if(allAtTop(last)){
   if(previous&&allAtTop(previous)){
    const suggested=Math.round((current+increment)*2)/2;
