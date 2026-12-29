@@ -205,9 +205,9 @@
         const fresh=candidates.filter(r=>!used.has(r.id)),pool=fresh.length?fresh:candidates;
         const budget=profile?.target?profile.target*(mealWeights[meal]||0)/mealTotal:0;
         const scored=pool.map(recipe=>{
-          const kcal=number(recipe.calories)/Math.max(1,number(recipe.servings));
+          const kcal=number(recipe.calories);
           const ratio=budget>0&&kcal>0?budget/kcal:1;
-          return {recipe,ratio,feasible:ratio>=.75&&ratio<=1.35,score:Math.abs(Math.log(Math.max(.01,ratio)))};
+          return {recipe,ratio,feasible:ratio>=.8&&ratio<=1.25,score:Math.abs(Math.log(Math.max(.01,ratio)))};
         });
         const feasible=scored.filter(x=>x.feasible).sort((a,b)=>a.score-b.score);
         const ranked=feasible.length?feasible:scored.sort((a,b)=>a.score-b.score);
@@ -249,21 +249,21 @@
     let shopping={};
     const dayHtml=plan.days.map(day=>{
       const slots=day.slots.filter(slot=>slot.recipeId).map(slot=>({slot,recipe:recipes.find(x=>x.id===slot.recipeId)})).filter(x=>x.recipe);
-      const baseTotal=slots.reduce((n,x)=>n+number(x.recipe.calories)/Math.max(1,number(x.recipe.servings)),0);
+      const baseTotal=slots.reduce((n,x)=>n+number(x.recipe.calories),0);
       return '<article class="planner-day"><h3>'+safe(dateLabel(day.date))+'</h3>'+
-        (profile?.target?'<p class="planner-target">Objectif profil : '+fmt(profile.target)+' kcal/jour · recettes prévues : '+fmt(baseTotal)+' kcal avant ajustement</p>':'<p class="planner-target">'+safe(profile?.reason||"Complète ton profil pour calculer les portions.")+'</p>')+
+        (profile?.target?'<p class="planner-target">Apport prévu pour cette journée : calculé automatiquement selon ton profil.</p>':'<p class="planner-target">'+safe(profile?.reason||"Complète ton profil pour calculer les portions.")+'</p>')+
         '<div class="planner-meals">'+day.slots.map(slot=>{
           const r=recipes.find(x=>x.id===slot.recipeId),opts=recipes.filter(x=>x.meal_type===slot.meal&&(plan.diet==="omnivore"||x.diet_type===plan.diet)),choices=opts.length?opts:recipes.filter(x=>x.meal_type===slot.meal);
-          const base=r?number(r.calories)/Math.max(1,number(r.servings)):0;
+          const base=r?number(r.calories):0;
           const budget=profile?.target?(profile.target*(mealWeights[slot.meal]||0)/weightTotal):0;
           const requestedFactor=profile?.target&&base>0?budget/base:1;
-          const factor=profile?.target&&base>0?Math.max(.75,Math.min(1.35,requestedFactor)):1;
-          const portionLimited=profile?.target&&base>0&&(requestedFactor<.75||requestedFactor>1.35);
+          const factor=profile?.target&&base>0?requestedFactor:1;
+          const preparedServings=r?number(r.servings)*factor:0;
           if(r)(r.ingredients||[]).forEach(ing=>{
             const grams=number(ing.grams)*factor,name=String(ing.name||"Ingrédient").trim(),key=name.toLocaleLowerCase("fr").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
             if(grams>0){if(!shopping[key])shopping[key]={name,grams:0};shopping[key].grams+=grams;}
           });
-          return '<div class="planner-meal"><div class="planner-meal-head"><span>'+mealLabels[slot.meal]+'</span><span>'+(r?fmt(base*factor)+' kcal prévues':'À compléter')+'</span></div><strong>'+safe(r?.title||"Aucune recette disponible")+'</strong><small>'+(r&&profile?.target?'Portion '+(portionLimited?'plafonnée':'ajustée')+' : ×'+fmt(factor):r?fmt(base)+' kcal/portion standard':'Ajoute une recette de ce type.')+'</small>'+(portionLimited?'<p class="muted planner-portion-warning">La recette ne correspond pas assez au budget de ce repas : PULSE limite la portion et ne force pas une quantité excessive. Le total journalier peut donc être inférieur à l’objectif.</p>':'')+'<details class="planner-recipe-details"><summary>Voir les ingrédients et la préparation</summary><h4>Ingrédients · quantités adaptées</h4>'+(r?(r.ingredients||[]).map(ing=>'<div class="recipe-ingredient"><span>'+safe(ing.name)+'</span><b>'+fmt(number(ing.grams)*factor)+' g</b></div>').join(""):'<p class="muted">Aucun ingrédient renseigné.</p>')+'<h4>Étapes de préparation</h4>'+(r&&r.steps?.length?'<ol class="planner-steps">'+r.steps.map(step=>'<li>'+safe(step.instruction)+(step.duration_minutes?' <small>('+fmt(step.duration_minutes)+' min)</small>':'')+'</li>').join("")+'</ol>':'<p class="muted">Aucune étape de préparation renseignée.</p>')+'</details><select data-plan-date="'+day.date+'" data-plan-meal="'+slot.meal+'"><option value="">Choisir une autre recette…</option>'+choices.map(x=>'<option value="'+x.id+'" '+(x.id===slot.recipeId?"selected":"")+'>'+safe(x.title)+'</option>').join("")+'</select></div>';
+          return '<div class="planner-meal"><div class="planner-meal-head"><span>'+mealLabels[slot.meal]+'</span><span>'+(r?fmt(base*factor)+' kcal prévues':'À compléter')+'</span></div><strong>'+safe(r?.title||"Aucune recette disponible")+'</strong><small>'+(r&&profile?.target?'Quantité calculée : '+fmt(preparedServings)+' portion(s) de recette':r?fmt(base)+' kcal pour la recette standard':'Ajoute une recette de ce type.')+'</small>'+'<details class="planner-recipe-details"><summary>Voir les ingrédients et la préparation</summary><h4>Ingrédients · quantités adaptées</h4>'+(r?(r.ingredients||[]).map(ing=>'<div class="recipe-ingredient"><span>'+safe(ing.name)+'</span><b>'+fmt(number(ing.grams)*factor)+' g</b></div>').join(""):'<p class="muted">Aucun ingrédient renseigné.</p>')+'<h4>Étapes de préparation</h4>'+(r&&r.steps?.length?'<ol class="planner-steps">'+r.steps.map(step=>'<li>'+safe(step.instruction)+(step.duration_minutes?' <small>('+fmt(step.duration_minutes)+' min)</small>':'')+'</li>').join("")+'</ol>':'<p class="muted">Aucune étape de préparation renseignée.</p>')+'</details><select data-plan-date="'+day.date+'" data-plan-meal="'+slot.meal+'"><option value="">Choisir une autre recette…</option>'+choices.map(x=>'<option value="'+x.id+'" '+(x.id===slot.recipeId?"selected":"")+'>'+safe(x.title)+'</option>').join("")+'</select></div>';
         }).join("")+'</div></article>';
     }).join("");
     const list=Object.values(shopping).sort((a,b)=>a.name.localeCompare(b.name,"fr"));
