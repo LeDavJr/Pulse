@@ -170,3 +170,17 @@
 .planner-wide { grid-column: 1 / -1; }
 .planner-modal textarea { width:100%; min-height:76px; resize:vertical; line-height:1.45; }
 @media(max-width:600px){.planner-wide{grid-column:auto}}
+
+
+/* Données de composition corporelle facultatives pour les pesées */
+.weight-details{border:1px solid var(--line);border-radius:12px;padding:12px;background:rgba(255,255,255,.02)}
+.weight-details summary{cursor:pointer;color:var(--green);font-weight:700;font-size:13px}
+.weight-details>p{font-size:12px;margin:10px 0}
+.weight-details-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.weight-details-grid label{display:grid;gap:6px;color:var(--muted);font-size:12px}
+.weight-details-grid input{width:100%;min-width:0}
+.weigh-in-entry{border-bottom:1px solid var(--line);padding:4px 0 10px}
+.weigh-in-entry:last-child{border-bottom:0}
+.weigh-in-details{display:flex;flex-wrap:wrap;gap:6px 14px;padding:0 8px 4px;color:var(--muted);font-size:11px}
+.weigh-in-details b{color:var(--text);font-weight:650}
+@media(max-width:520px){.weight-details-grid{grid-template-columns:minmax(0,1fr)}}
