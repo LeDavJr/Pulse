@@ -76,9 +76,19 @@
     }
     return fmt(grams) + " g";
   }
+  function adjustedRecipeNutrition(recipe, factor=1) {
+    return (recipe.ingredients || []).reduce((total, ing) => {
+      const grams = ingredientDisplayGrams(ing, factor) / 100;
+      total.kcal += grams * number(ing.calories_per_100g);
+      total.protein += grams * number(ing.protein_per_100g);
+      total.carbs += grams * number(ing.carbs_per_100g);
+      total.fat += grams * number(ing.fat_per_100g);
+      total.fiber += grams * number(ing.fiber_per_100g);
+      return total;
+    }, {kcal:0,protein:0,carbs:0,fat:0,fiber:0});
+  }
   function adjustedRecipeCalories(recipe, factor=1) {
-    return (recipe.ingredients || []).reduce((total, ing) =>
-      total + ingredientDisplayGrams(ing, factor) * number(ing.calories_per_100g) / 100, 0);
+    return adjustedRecipeNutrition(recipe, factor).kcal;
   }
   function renderLibrary() {
     const q = ($("#recipe-filter-search").value || "").trim().toLocaleLowerCase("fr");
@@ -310,7 +320,8 @@
             const grams=ingredientDisplayGrams(ing,factor),name=String(ing.name||"Ingrédient").trim(),key=name.toLocaleLowerCase("fr").normalize("NFD").replace(/[\\u0300-\\u036f]/g,""),isEgg=/œuf|oeuf/i.test(name);
             if(grams>0){if(!shopping[key])shopping[key]={name,grams:0,isEgg};shopping[key].grams+=grams;}
           });
-          return '<div class="planner-meal"><div class="planner-meal-head"><span>'+mealLabels[slot.meal]+'</span><span>'+(r?fmt(adjustedRecipeCalories(r,factor))+' kcal prévues':'À compléter')+'</span></div><strong>'+safe(r?.title||"Aucune recette compatible")+'</strong><small>'+(r&&profile?.target?'Quantité calculée : '+fmt(preparedServings)+' portion(s) de recette':r?fmt(base)+' kcal pour la recette standard':'Aucune recette compatible avec tes exclusions pour ce repas.')+'</small>'+(r?'<details class="planner-recipe-details"><summary>Voir les ingrédients et la préparation</summary><h4>Ingrédients · quantités adaptées</h4>'+(r.ingredients||[]).map(ing=>'<div class="recipe-ingredient"><span>'+safe(ing.name)+'</span><b>'+ingredientAmount(ing,factor)+'</b></div>').join("")+'<h4>Étapes de préparation</h4>'+(r.steps?.length?'<ol class="planner-steps">'+r.steps.map(step=>'<li>'+safe(step.instruction)+(step.duration_minutes?' <small>('+fmt(step.duration_minutes)+' min)</small>':'')+'</li>').join("")+'</ol>':'<p class="muted">Aucune étape de préparation renseignée.</p>')+'</details>':'<p class="disclaimer">PULSE ne remplace pas cette recette par un aliment exclu.</p>')+(choices.length?'<select data-plan-date="'+day.date+'" data-plan-meal="'+slot.meal+'"><option value="">Choisir une autre recette sûre…</option>'+choices.map(x=>'<option value="'+x.id+'" '+(x.id===slot.recipeId?"selected":"")+'>'+safe(x.title)+'</option>').join("")+'</select>':'')+'</div>';
+          const nutrition=r?adjustedRecipeNutrition(r,factor):null;
+          return '<div class="planner-meal"><div class="planner-meal-head"><span>'+mealLabels[slot.meal]+'</span><span>'+(r?fmt(adjustedRecipeCalories(r,factor))+' kcal prévues':'À compléter')+'</span></div><strong>'+safe(r?.title||"Aucune recette compatible")+'</strong>'+(nutrition?'<small class="planner-macros">Protéines '+fmt(nutrition.protein)+' g · Glucides '+fmt(nutrition.carbs)+' g · Lipides '+fmt(nutrition.fat)+' g · Fibres '+fmt(nutrition.fiber)+' g</small>':'')+'<small>'+(r&&profile?.target?'Quantité calculée : '+fmt(preparedServings)+' portion(s) de recette':r?fmt(base)+' kcal pour la recette standard':'Aucune recette compatible avec tes exclusions pour ce repas.')+'</small>'+(r?'<details class="planner-recipe-details"><summary>Voir les ingrédients et la préparation</summary><h4>Ingrédients · quantités adaptées</h4>'+(r.ingredients||[]).map(ing=>'<div class="recipe-ingredient"><span>'+safe(ing.name)+'</span><b>'+ingredientAmount(ing,factor)+'</b></div>').join("")+'<h4>Étapes de préparation</h4>'+(r.steps?.length?'<ol class="planner-steps">'+r.steps.map(step=>'<li>'+safe(step.instruction)+(step.duration_minutes?' <small>('+fmt(step.duration_minutes)+' min)</small>':'')+'</li>').join("")+'</ol>':'<p class="muted">Aucune étape de préparation renseignée.</p>')+'</details>':'<p class="disclaimer">PULSE ne remplace pas cette recette par un aliment exclu.</p>')+(choices.length?'<select data-plan-date="'+day.date+'" data-plan-meal="'+slot.meal+'"><option value="">Choisir une autre recette sûre…</option>'+choices.map(x=>'<option value="'+x.id+'" '+(x.id===slot.recipeId?"selected":"")+'>'+safe(x.title)+'</option>').join("")+'</select>':'')+'</div>';
         }).join("")+'</div></article>';
     }).join("");
     const list=Object.values(shopping).sort((a,b)=>a.name.localeCompare(b.name,"fr"));
