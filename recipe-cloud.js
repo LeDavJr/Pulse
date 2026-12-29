@@ -181,8 +181,8 @@
   const dateLabel=v=>new Date(v+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
   const weekNow=()=>mondayOf(new Date().toISOString().slice(0,10));
   const readPlans=()=>{try{return JSON.parse(localStorage.getItem(PLAN_KEY+":"+profileId())||"{}")}catch(e){return {}}};
-  const currentPlan=()=>readPlans()[weekNow()]||null;
-  function savePlan(p){const all=readPlans();all[p.weekStart]=p;localStorage.setItem(PLAN_KEY+":"+profileId(),JSON.stringify(all));renderPlan(p)}
+  const currentPlan=()=>{const selected=localStorage.getItem(PLAN_KEY+":selected:"+profileId())||weekNow();return readPlans()[selected]||null};
+  function savePlan(p){const all=readPlans();all[p.weekStart]=p;localStorage.setItem(PLAN_KEY+":"+profileId(),JSON.stringify(all));localStorage.setItem(PLAN_KEY+":selected:"+profileId(),p.weekStart);renderPlan(p)}
   function showPlannerModal(){
     $("#planner-modal-backdrop")?.remove();
     const modal=document.createElement("div");modal.id="planner-modal-backdrop";modal.className="planner-modal-backdrop";
