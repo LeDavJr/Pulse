@@ -184,3 +184,8 @@
 .weigh-in-details{display:flex;flex-wrap:wrap;gap:6px 14px;padding:0 8px 4px;color:var(--muted);font-size:11px}
 .weigh-in-details b{color:var(--text);font-weight:650}
 @media(max-width:520px){.weight-details-grid{grid-template-columns:minmax(0,1fr)}}
+
+
+/* Dashboard : bilan calorique quotidien */
+.daily-calorie-panel{margin:22px 0}.daily-calorie-panel h2{margin:7px 0 16px}.daily-calorie-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.daily-calorie-grid article{display:grid;gap:7px;padding:15px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}.daily-calorie-grid article span,.daily-calorie-grid article small{color:var(--muted);font-size:12px}.daily-calorie-grid article strong{font:800 clamp(19px,3vw,26px) var(--display);color:var(--green)}.planner-eaten{display:flex;align-items:center;gap:8px;margin:9px 0;padding:8px 10px;border-radius:8px;background:#1b281d;color:var(--green);font-size:12px;font-weight:700}.planner-eaten input{accent-color:var(--green);width:18px;height:18px}
+@media(max-width:600px){.daily-calorie-grid{grid-template-columns:1fr}.daily-calorie-grid article{grid-template-columns:1fr auto;align-items:center}.daily-calorie-grid article small{grid-column:1/-1}}
