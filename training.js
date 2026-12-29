@@ -63,6 +63,30 @@ function exerciseTargets(name,muscle){
  if(/élévation latérale|oiseau|face pull/i.test(n))secondary.push("Deltoïde moyen","Deltoïde postérieur");
  return [...new Set([primary,...secondary.filter(x=>x.toLowerCase()!==String(primary).toLowerCase())])];
 }
+function exerciseInstructions(name){
+ const n=String(name||"").toLowerCase();
+ const rules=[
+ [/développé couché|bench press/,["Allonge-toi sur le banc, pieds ancrés au sol et omoplates rapprochées.","Saisis la barre légèrement plus large que les épaules, au-dessus de la poitrine.","Descends vers le bas des pectoraux en contrôlant le mouvement.","Pousse pour remonter sans décoller les fesses ni verrouiller brutalement les coudes."]],
+ [/développé incliné/,["Règle le banc sur une inclinaison modérée et garde les pieds au sol.","Place les haltères au-dessus du haut de la poitrine, poignets alignés.","Descends en contrôlant les coudes dans un angle confortable.","Pousse vers le haut sans cambrer excessivement le dos."]],
+ [/développé.*épaules|shoulder press|pike push/,["Garde le buste stable et les abdominaux engagés.","Place les poignées à hauteur des épaules, coudes légèrement en avant.","Pousse au-dessus de la tête sans creuser le bas du dos.","Redescends lentement à la position de départ."]],
+ [/pec deck|écartés|fly/,["Ajuste le siège pour placer les poignées à hauteur de poitrine.","Garde le dos contre le dossier et les coudes légèrement fléchis.","Rapproche les bras devant toi en contractant les pectoraux.","Reviens lentement jusqu'à un étirement confortable."]],
+ [/pompe/,["Place les mains un peu plus larges que les épaules, ou rapprochées pour la variante serrée.","Garde le corps aligné, abdominaux et fessiers contractés.","Fléchis les coudes pour rapprocher la poitrine du sol ou du support.","Repousse le sol sans creuser le dos."]],
+ [/tirage vertical|traction/,["Assieds-toi et bloque les cuisses sous les supports.","Saisis la barre, buste droit et épaules basses.","Tire vers le haut de la poitrine en dirigeant les coudes vers le bas.","Remonte lentement sans te balancer ni tirer derrière la nuque."]],
+ [/rowing|tirage horizontal/,["Place-toi face à la poignée, assis ou buste appuyé selon la variante.","Garde le dos neutre, la poitrine ouverte et les épaules basses.","Ramène la poignée vers le ventre en conduisant avec les coudes.","Tends les bras progressivement sans arrondir le dos."]],
+ [/curl/,["Tiens les haltères, la barre ou la poignée, coudes proches du corps.","Garde les épaules immobiles et les poignets alignés.","Plie les coudes pour monter la charge sans élan.","Redescends lentement jusqu'à presque tendre les bras."]],
+ [/extension triceps|barre au front|dips assistés/,["Stabilise le buste et garde les épaules basses.","Place les coudes dans un angle confortable et évite de les écarter.","Tends les coudes pour éloigner la poignée ou remonter la charge.","Reviens lentement en contrôlant la flexion."]],
+ [/élévation latérale/,["Tiens les charges le long du corps, coudes légèrement fléchis.","Garde le buste fixe et les épaules basses.","Écarte les bras jusqu'à environ hauteur des épaules.","Redescends lentement sans balancer le corps."]],
+ [/oiseau|face pull/,["Place-toi buste penché ou face à la poulie, dos neutre.","Garde les coudes légèrement fléchis et les épaules basses.","Ouvre les bras ou tire la corde vers le visage en rapprochant les omoplates.","Reviens lentement sans utiliser l'élan."]],
+ [/presse à cuisses/,["Place le dos et le bassin contre le dossier, pieds à largeur des épaules.","Descends la plateforme en contrôlant les genoux dans l'axe des pieds.","Arrête avant que le bassin s'enroule ou que le bas du dos décolle.","Pousse avec tout le pied sans verrouiller brutalement les genoux."]],
+ [/squat|fentes bulgares|fentes arrière/,["Place les pieds stables et engage les abdominaux.","Envoie les hanches vers l'arrière et fléchis les genoux dans l'axe des pieds.","Descends à une amplitude contrôlée en gardant le dos neutre.","Pousse dans le sol pour remonter; pour les fentes, travaille les deux côtés."]],
+ [/leg curl/,["Ajuste le rouleau juste au-dessus des talons et cale le bassin.","Garde les hanches en contact avec le siège ou le banc.","Plie les genoux pour ramener les talons vers les fessiers.","Redescends lentement sans laisser tomber la charge."]],
+ [/leg extension/,["Ajuste le dossier et place le rouleau devant le bas des tibias.","Garde le dos contre le dossier et les genoux alignés avec l'axe de la machine.","Tends les genoux sans claquer l'articulation.","Redescends lentement."]],
+ [/hip thrust|pont fessier/,["Place le haut du dos sur le banc, ou allonge-toi au sol pour le pont.","Garde les genoux dans l'axe des pieds et le menton légèrement rentré.","Pousse dans les talons et monte le bassin en contractant les fessiers.","Redescends sans hypercambrer le bas du dos."]],
+ [/mollets/,["Place l'avant des pieds sur le support et garde les genoux souples.","Descends les talons lentement pour un étirement confortable.","Monte le plus haut possible en poussant par les gros orteils.","Marque une courte contraction puis redescends sans rebondir."]]
+ ];
+ const found=rules.find(([pattern])=>pattern.test(n));
+ return found?found[1]:["Installe-toi de façon stable et règle le matériel pour que l'articulation travaille dans un axe naturel.","Garde le dos neutre, le tronc gainé et les épaules détendues.","Effectue l'effort lentement, sans élan ni compensation.","Reviens à la position de départ en contrôlant la charge et avec une amplitude confortable."];
+}
 async function openExerciseHelp(name,muscle){
  closeDemo();
  const slug=exerciseSlug(name),modal=document.createElement("div");
@@ -83,7 +107,8 @@ async function openExerciseHelp(name,muscle){
    const gif=/\\.gif(?:$|[?#])/i.test(data.video_path);
    demo+=gif?'<img class="exercise-demo-video exercise-demo-gif" src="'+esc(url)+'" alt="Animation de '+esc(name)+'">':'<video class="exercise-demo-video" controls playsinline preload="metadata"><source src="'+esc(url)+'"></video>';
   }else demo+='<div class="exercise-help-empty">GIF / vidéo à ajouter à la bibliothèque PULSE.</div>';
-  demo+='</section><section class="exercise-help-block"><h3>Muscles ciblés</h3><div class="exercise-target-list">'+targets.map((x,i)=>'<span class="exercise-target '+(i===0?"primary":"")+'">'+esc(x)+'</span>').join("")+'</div></section><section class="exercise-help-block"><h3>Machine / matériel</h3>';
+  const steps=exerciseInstructions(name);
+  demo+='</section><section class="exercise-help-block"><h3>Comment réaliser le mouvement</h3><ol class="exercise-instruction-list">'+steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol></section><section class="exercise-help-block"><h3>Muscles ciblés</h3><div class="exercise-target-list">'+targets.map((x,i)=>'<span class="exercise-target '+(i===0?"primary":"")+'">'+esc(x)+'</span>').join("")+'</div></section><section class="exercise-help-block"><h3>Machine / matériel</h3>';
   if(data?.machine_path){
    const machine=mediaClient.storage.from("exercise-media").getPublicUrl(data.machine_path).data.publicUrl;
    demo+='<img class="exercise-machine-image" src="'+esc(machine)+'" alt="Machine ou matériel pour '+esc(name)+'">';
