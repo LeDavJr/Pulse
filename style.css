@@ -41,3 +41,10 @@
 
 .workout-calories{margin:8px 0 14px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:#19231a;color:var(--green);font-size:13px;font-weight:700}
 .workout-calorie-note{font-size:12px;margin-top:6px}
+
+.workout-exercise-summary{display:grid;gap:0;margin:12px 0 14px}
+.workout-summary-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.workout-summary-row strong{font-weight:650}
+.workout-summary-row span{color:var(--muted);white-space:nowrap;font-size:12px}
+.workout-complete-toggle{margin:4px 0 14px}
+.workout-exercises[hidden]{display:none}
