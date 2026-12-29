@@ -2,3 +2,5 @@
 .activity-info{flex:1;min-width:0}.delete-activity{flex-shrink:0;border:1px solid #553b36;background:#2a1c19;color:#ff9b88;width:32px;height:32px;border-radius:8px;font-size:20px;line-height:1;cursor:pointer}.delete-activity:hover{background:#542923;color:#fff}
 
 .food-results{display:grid;gap:8px;max-height:260px;overflow:auto}.food-result{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px;border:1px solid #334034;border-radius:10px;background:#111a14;color:#f2f5ee;cursor:pointer}.food-result small{color:#a5b3a2}.food-result:hover,.food-result.selected{border-color:#b7f36b;background:#1b2a1c}.food-selected{padding:10px 12px;border-radius:8px;background:#1a211b;font-size:13px}
+
+.meal-draft{padding:14px;border:1px solid #334034;border-radius:12px;background:#121a13}.meal-draft-total{font-weight:800;font-size:18px;margin-top:12px;color:#b7f36b}.pending-food{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #2b342c}.pending-food:last-child{border-bottom:0}.pending-food span{display:flex;flex-direction:column;gap:3px}.pending-food small{color:#a5b3a2}
