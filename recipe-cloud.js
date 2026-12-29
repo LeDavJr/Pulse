@@ -183,7 +183,7 @@
     user=result.data.user||null; authUI(); await loadFavorites(); await loadRecipes();
   });
   $("#recipe-signout").addEventListener("click",async()=>{await client.auth.signOut();user=null;authUI();await loadFavorites();await loadRecipes();notify("Déconnexion effectuée.")});
-  $("#recipe-search-button").addEventListener("click",searchIngredient);
+  $("#recipe-search-button").onclick = searchIngredient;
   $("#recipe-results").addEventListener("click",e=>{
     const b=e.target.closest("[data-cloud-result]"); if(!b)return;
     selected=searchResults[Number(b.dataset.cloudResult)]; if(!selected)return;
@@ -191,7 +191,7 @@
     $("#recipe-add-item").disabled=false;
     $("#recipe-results").querySelectorAll(".food-result").forEach(x=>x.classList.toggle("selected",x===b));
   });
-  $("#recipe-add-item").addEventListener("click",()=>{
+  $("#recipe-add-item").onclick = ()=>{
     if(!selected)return;
     const quantity=number($("#recipe-portion").value),unit=$("#recipe-unit").value;
     if(quantity<=0){notify("Indique une quantité valide.");return;}
@@ -199,12 +199,12 @@
     draft.push({...selected,quantity,unit,grams});
     selected=null;$("#recipe-portion").value="";$("#recipe-selected").textContent="Ingrédient ajouté. Tu peux continuer.";
     $("#recipe-add-item").disabled=true;renderDraft();
-  });
+  };
   $("#recipe-pending").addEventListener("click",e=>{const b=e.target.closest("[data-cloud-remove]");if(!b)return;draft.splice(Number(b.dataset.cloudRemove),1);renderDraft()});
   $("#recipe-name").addEventListener("input",renderDraft);
   $("#recipe-steps").addEventListener("input",renderDraft);
   $("#recipe-servings").addEventListener("input",renderDraft);
-  $("#recipe-form").addEventListener("submit",saveRecipe);
+  $("#recipe-form").onsubmit = saveRecipe;
   $("#recipe-list").addEventListener("click",e=>{
     const fav=e.target.closest("[data-favorite]"); if(fav){toggleFavorite(fav.dataset.favorite);return;}
     const del=e.target.closest("[data-delete-cloud-recipe]"); if(del)deleteRecipe(del.dataset.deleteCloudRecipe);
