@@ -77,7 +77,12 @@ function makeProgram(settings){
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch{return {}}}
 function activeId(){return $("#active-member")?.value||"default"}
 function save(data){const all=load();all[activeId()]=data;localStorage.setItem(KEY,JSON.stringify(all))}
-function historyFor(data,name){return (data.history||[]).flatMap(h=>(h.exercises||[]).filter(x=>x.name===name).map(x=>({...x,date:h.date,session:h.session}))).sort((a,b)=>b.date.localeCompare(a.date));}
+function historyFor(data,name){
+ const entries=(data.history||[]).flatMap(h=>(h.exercises||[]).filter(x=>x.name===name).map(x=>({...x,date:h.date,session:h.session})));
+ const draft=data.inProgress?.exercises?.[name];
+ if(draft?.sets?.length)entries.push({...draft,date:data.inProgress.date||new Date().toISOString().slice(0,10),session:"Séance en cours"});
+ return entries.filter(x=>Array.isArray(x.sets)&&x.sets.length>0&&x.sets.every(s=>Number(s.weight)>0&&Number(s.reps)>0)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+}
 function suggestion(data,name,repsRange){
  const last=historyFor(data,name)[0];if(!last)return {weight:"",reps:parseInt(repsRange,10)||8,text:"Première séance : choisis une charge maîtrisable et garde 2 à 3 répétitions en réserve."};
  const max=Number((String(repsRange).match(/(\\d+)\\s*$/)||[])[1])||10;
