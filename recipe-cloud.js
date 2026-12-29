@@ -195,7 +195,7 @@
     f.addEventListener("submit",e=>{e.preventDefault();const meals=[...f.querySelectorAll('input[name="meals"]:checked')].map(x=>x.value);if(!meals.length){notify("Choisis au moins un type de repas.");return;}const allergies=parseFoodList(f.elements.allergies.value),dislikes=parseFoodList(f.elements.dislikes.value);saveFoodPreferences({allergies,dislikes});plannerPrefs={diet:f.elements.diet.value,goal:f.elements.goal.value,meals};const weekStart=mondayOf(f.elements.weekStart.value);const plan=buildPlan(weekStart,plannerPrefs);savePlan(plan);modal.remove();document.querySelector('[data-view="planning"]').click();notify("Ton planning de la semaine est prêt.");});
     $("#planner-cancel").onclick=()=>modal.remove();modal.addEventListener("click",e=>{if(e.target===modal)modal.remove()});
   }
-  function parseFoodList(value){return [...new Set(String(value||"").split(/[,;\\n]+/).map(x=>x.trim()).filter(Boolean))]}
+  function parseFoodList(value){return [...new Set(String(value||"").split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean))]}
   function readFoodPreferences(){
     try{const data=JSON.parse(localStorage.getItem("pulse-prototype-v1")||"{}");const m=(data.members||[]).find(x=>x.id===profileId())||(data.members||[])[0]||{};return {allergies:Array.isArray(m.foodAllergies)?m.foodAllergies:[],dislikes:Array.isArray(m.foodDislikes)?m.foodDislikes:[]}}catch{return {allergies:[],dislikes:[]}}
   }
