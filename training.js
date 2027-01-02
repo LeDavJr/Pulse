@@ -431,7 +431,7 @@ function render(){
  host.querySelectorAll(".workout-log-form").forEach(f=>{
   const index=Number(f.dataset.session),session=data.sessions[index];
   f.querySelectorAll(".workout-save-exercise").forEach(button=>button.addEventListener("click",()=>{
-   const section=button.closest(".workout-track-exercise"),j=Number(button.dataset.exerciseSave),ex=session.exercises[j];
+   const section=button.parentElement.querySelector(".workout-track-exercise"),j=Number(button.dataset.exerciseSave),ex=session.exercises[j];
    const sets=Array.from(section.querySelectorAll(".workout-set-row")).map(row=>({weight:Number(row.querySelector('input[name^="w-"]').value)||0,reps:Number(row.querySelector('input[name^="r-"]').value)||0,warmup:!!row.querySelector('input[name^="warm-"]')?.checked,rir:row.querySelector('select[name^="rir-"]')?.value===""?null:Number(row.querySelector('select[name^="rir-"]')?.value)}));
    if(!data.inProgress||data.inProgress.sessionIndex!==index)data.inProgress={sessionIndex:index,date:localDate(),exercises:{}};
    data.inProgress.exercises=data.inProgress.exercises||{};
