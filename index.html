@@ -8,18 +8,9 @@
     <p class="pulse-billing-lead">Profite de 7 jours d’essai gratuit pour découvrir PULSE Premium. Aucun accès à l’application n’est ouvert avant l’activation de ton essai ou de ton abonnement.</p>
     <div class="pulse-billing-benefits"><span>✓ Programmes sportifs personnalisés</span><span>✓ Suivi nutritionnel et progression</span><span>✓ NEXA, ton coach intelligent</span></div>
     <div class="pulse-billing-price"><strong>9,99 €</strong><span>/ mois après les 7 jours d’essai</span></div>
-    <div class="pulse-billing-options">
-      <section class="pulse-billing-option">
-        <h2>Essayer sans carte bancaire</h2>
-        <p>Commence ton essai gratuit. À la fin des 7 jours, ajoute un moyen de paiement pour continuer.</p>
-        <div id="pulse-pricing-table-host" aria-label="Inscription Stripe Premium"></div>
-      </section>
-      <section class="pulse-billing-option">
-        <h2>Essayer avec carte bancaire</h2>
-        <p>Enregistre ta carte auprès de Stripe. Aucun prélèvement pendant 7 jours, puis renouvellement automatique à 9,99 €/mois, résiliable selon les conditions de l’abonnement.</p>
-        <button class="button bright" id="pulse-billing-card" type="button">Démarrer l’essai avec ma carte</button>
-      </section>
-    </div>
+    <section class="pulse-billing-option pulse-billing-single-option" aria-label="Essai gratuit PULSE Premium">
+      <div id="pulse-pricing-table-host" aria-label="Démarrer l’essai gratuit PULSE Premium"></div>
+    </section>
     <p id="pulse-billing-gate-message" class="pulse-billing-gate-message" role="status"></p>
     <button class="pulse-billing-refresh" id="pulse-billing-refresh" type="button">J’ai déjà activé mon essai · Vérifier mon accès</button><button class="pulse-billing-refresh" id="pulse-billing-signout" type="button">Se déconnecter</button>
     <p class="pulse-billing-footnote">Paiements sécurisés par Stripe. Ton compte PULSE est associé à l’adresse <strong id="pulse-billing-email"></strong>.</p>
