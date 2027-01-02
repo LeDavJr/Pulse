@@ -112,10 +112,13 @@ function templates(n){
  return [["Pectoraux / épaules / triceps",["chest","shoulder","triceps"]],["Dos / biceps",["back","biceps","core"]],["Jambes",["legs","core"]],["Pectoraux / épaules / triceps",["chest","shoulder","triceps"]],["Dos / biceps",["back","biceps","core"]],["Jambes",["legs","core"]]];
 }
 function objectivePrescription(objective,kind,level,exerciseReps){
- const strength=objective==="strength";
- if(strength){
+ if(objective==="strength"){
   if(kind==="compound")return {sets:level==="beginner"?3:level==="advanced"?5:4,reps:"3–5",rest:"180–240 s"};
   return {sets:level==="beginner"?2:3,reps:"6–8",rest:"120 s"};
+ }
+ if(objective==="mixed"){
+  if(kind==="compound")return {sets:level==="beginner"?3:4,reps:"4–8",rest:"150–180 s"};
+  return {sets:level==="beginner"?2:3,reps:"8–12",rest:"90–120 s"};
  }
  if(kind==="compound")return {sets:level==="beginner"?3:4,reps:"6–10",rest:"120 s"};
  return {sets:level==="beginner"?2:3,reps:"10–15",rest:"60–90 s"};
