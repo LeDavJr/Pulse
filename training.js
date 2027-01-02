@@ -206,12 +206,8 @@ function makeProgram(settings){
    else if(title.includes("legs a")){add("legs",["knee-dominant"]);add("legs",["knee-dominant","unilateral-leg"]);add("legs",["unilateral-leg"]);add("legs",["hip-hinge"]);add("legs",["hip-hinge"]);add("legs",["calves"]);add("core",["core"]);}
    else{add("legs",["hip-hinge"]);add("legs",["hip-hinge"]);add("legs",["unilateral-leg","knee-dominant"]);add("legs",["knee-dominant","unilateral-leg"]);add("legs",["calves"]);add("core",["core"]);}
   }
-  // Pour les séances longues, compléter les créneaux par un pattern distinct, sans répéter un exercice.
-  if(mins>=65&&chosen.length<cap){
-   const extras=groups.flatMap(g=>(pools[g]||[]).map(e=>({entry:e,group:g,p:pattern(e[0])}))).filter(x=>!used.has(x.entry[0])&&!chosen.some(y=>y.group===x.group&&y.p===x.p));
-   extras.sort((x,y)=>(seen[x.entry[0]]||0)-(seen[y.entry[0]]||0));
-   for(const x of extras){if(chosen.length>=cap)break;chosen.push(x);used.add(x.entry[0]);seen[x.entry[0]]=(seen[x.entry[0]]||0)+1;}
-  }
+  // La durée disponible ne doit jamais ajouter des exercices hors de la logique du split.
+  // Une séance plus longue permet de mieux récupérer entre les séries, pas de remplir artificiellement la liste.
   const exercises=chosen.map(({entry,group,p})=>{const pr=prescription(p);return {name:entry[0],muscle:entry[1],group,kind:compound(p)?"compound":"isolation",pattern:p,sets:pr.sets,reps:pr.reps,rest:pr.rest};});
   sessions.push({name,day:selectedDays[i]||days[i],exercises});
  }
