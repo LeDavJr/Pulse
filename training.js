@@ -128,114 +128,119 @@ function makeProgram(settings){
  const selectedDays=Array.isArray(settings.days)&&settings.days.length?settings.days:days.slice(0,Number(settings.frequency));
  const count=Math.max(1,Math.min(6,selectedDays.length)),mins=Number(settings.duration)||60,level=settings.level||"beginner",objective=settings.objective||"aesthetic";
  const source=settings.equipment==="home"?homeLibrary:library,variant=settings.variant||"1",style=variant==="mix"?-1:Math.max(0,Math.min(2,Number(variant)-1));
- const maxExercises=mins<=30?4:mins<=45?5:mins<=60?6:mins<=75?7:mins<=90?8:9;
+ const maxExercises=mins<=30?4:mins<=45?5:mins<=60?7:mins<=75?8:9;
  const sessionPlans=templates(count),seen={},weeklySets={};
  const isCompound=name=>/développé|squat|presse|tirage|rowing|soulevé|hip thrust|pompes|fentes|traction|pike push|step-up/i.test(name);
  const pattern=name=>{
   const n=name.toLowerCase();
+  if(/shrug|trapèze/i.test(n))return "traps";
+  if(/oiseau|face pull|y-t-w|w au sol/i.test(n))return "rear-delt";
+  if(/élévation latérale|cercles de bras/i.test(n))return "side-delt";
+  if(/développé.*épaules|pike push/i.test(n))return "vertical-press";
   if(/pec deck|écarté/i.test(n))return "chest-fly";
-  if(/développé|pompe|presse poitrine/i.test(n))return "press-horizontal";
-  if(/développé.*épaules|pike push|élévation frontale/i.test(n))return "press-vertical";
-  if(/tirage vertical|traction|pulldown/i.test(n))return "pull-vertical";
-  if(/rowing|tirage horizontal/i.test(n))return "pull-horizontal";
-  if(/squat|presse à cuisses|leg extension/i.test(n))return "knee-dominant";
+  if(/développé|pompe|presse poitrine/i.test(n))return "horizontal-press";
+  if(/tirage vertical|traction|pulldown/i.test(n))return "vertical-pull";
+  if(/rowing|tirage horizontal/i.test(n))return "horizontal-pull";
   if(/soulevé|leg curl|hip hinge|pont fessier|hip thrust/i.test(n))return "hip-hinge";
+  if(/squat|presse à cuisses|leg extension/i.test(n))return "knee-dominant";
   if(/fente|step-up/i.test(n))return "unilateral-leg";
-  if(/oiseau|face pull/i.test(n))return "rear-delt";
-  if(/élévation latérale|shrug/i.test(n))return "side-delt";
-  if(/curl/i.test(n))return "biceps-isolation";
-  if(/extension au-dessus de la tête|barre au front/i.test(n))return "triceps-overhead";
-  if(/extension.*poulie|extension triceps/i.test(n))return "triceps-pushdown";
-  if(/dips|développé couché prise serrée|pompes serrées/i.test(n))return "triceps-compound";
+  if(/curl/i.test(n))return "biceps";
+  if(/triceps|barre au front|dips/i.test(n))return /au-dessus de la tête/i.test(n)?"triceps-overhead":/dips|prise serrée/i.test(n)?"triceps-compound":"triceps-extension";
   if(/mollet/i.test(n))return "calves";
   if(/gainage|dead bug|bird dog|crunch|hollow/i.test(n))return "core";
   return "accessory";
  };
- const category=name=>{
-  const n=name.toLowerCase();
-  if(/machine|pec deck|poulie|convergent|guidé|leg curl|leg extension|abducteurs|adducteurs/i.test(n))return "machine";
-  if(/haltères|barre|goblet|sac à dos|bouteilles|serviette/i.test(n))return "free";
-  if(/unilatéral|unilatérale|un bras|une jambe|bulgares|marchées|alternées|latérales/i.test(n))return "unilateral";
-  return "body";
- };
- const prescription=(compound)=>{
+ const compoundPattern=p=>["horizontal-press","vertical-press","vertical-pull","horizontal-pull","hip-hinge","knee-dominant","unilateral-leg","triceps-compound"].includes(p);
+ const prescription=compound=>{
   if(objective==="strength")return compound?{sets:level==="beginner"?3:4,reps:"3–6",rest:"180–240 s"}:{sets:2,reps:"6–10",rest:"90–150 s"};
   if(objective==="mixed")return compound?{sets:level==="beginner"?3:4,reps:"5–8",rest:"150–180 s"}:{sets:2,reps:"8–12",rest:"75–120 s"};
   return compound?{sets:level==="beginner"?2:3,reps:"6–10",rest:"120–180 s"}:{sets:level==="advanced"?3:2,reps:"10–15",rest:"60–90 s"};
  };
- const rank=(entry,mode,exposure)=>{
-  const name=entry[0],pat=pattern(name),compound=isCompound(name),type=category(name);
-  let score=0;
-  if(mode===0)score+=(compound?-2:2)+(type==="machine"?1:0);
-  else if(mode===1)score+=(type==="machine"?-2:1)+(compound?0:1);
-  else score+=(type==="free"||type==="unilateral"?-2:1);
-  if(/superman|cercles de bras|chaise contre un mur|élévations frontales/i.test(name))score+=5;
-  if(/pompes genoux|pompes inclinées/i.test(name)&&level!=="beginner")score+=3;
-  if(exposure>0&&seen[name]!==undefined)score+=seen[name]*1.8;
-  return score;
+ const roleFor=(session,group)=>{
+  const title=session.toLowerCase();
+  if(group==="chest")return title.includes("push b")?["horizontal-press","chest-fly"]:title.includes("push a")?["horizontal-press","chest-fly"]:["horizontal-press","chest-fly"];
+  if(group==="shoulder"){
+   if(title.includes("push b"))return ["vertical-press","side-delt"];
+   if(title.includes("push a"))return ["side-delt"];
+   if(title.includes("pull"))return ["rear-delt","traps"];
+   return ["side-delt","rear-delt","vertical-press"];
+  }
+  if(group==="triceps")return ["triceps-overhead","triceps-extension","triceps-compound"];
+  if(group==="back")return ["vertical-pull","horizontal-pull","accessory"];
+  if(group==="biceps")return ["biceps"];
+  if(group==="legs")return ["knee-dominant","hip-hinge","unilateral-leg","calves"];
+  if(group==="core")return ["core"];
+  return ["accessory"];
+ };
+ const groupQuota=(session,group)=>{
+  const title=session.toLowerCase();
+  if(group==="chest")return title.includes("push")?3:2;
+  if(group==="shoulder")return title.includes("push b")?2:title.includes("push a")?1:title.includes("pull")?1:2;
+  if(group==="triceps")return title.includes("push")?2:1;
+  if(group==="back")return title.includes("pull")?3:2;
+  if(group==="biceps")return title.includes("pull")?2:1;
+  if(group==="legs")return 4;
+  if(group==="core")return 1;
+  return 1;
  };
  const sessions=sessionPlans.map(([name,groups],idx)=>{
-  const mode=style<0?idx%3:style, poolByGroup=groups.map(group=>{
-   const pool=(source[group]||[]).filter(e=>settings.equipment!=="basic"||basicAllowed.includes(e[0]));
-   return pool.slice().sort((x,y)=>rank(x,mode,seen[x[0]]||0)-rank(y,mode,seen[y[0]]||0));
-  });
-  const selected=[],used=new Set(),patterns=new Set(),groupCount={};
-  // Sélection en plusieurs passes : d'abord les mouvements structurants, puis les accessoires.
-  for(let pass=0;pass<3&&selected.length<maxExercises;pass++){
-   for(let i=0;i<groups.length&&selected.length<maxExercises;i++){
-    const group=groups[i],pool=poolByGroup[i];
-    const candidate=pool.find(e=>{
-     if(used.has(e[0]))return false;
-     const pat=pattern(e[0]),compound=isCompound(e[0]);
-     if(pass===0&&!compound)return false;
-     if(pass===1&&compound)return false;
-     if(pass===2&&compound)return false;
-     if(groupCount[group]>= (mins<45?2:mins<75?3:4))return false;
-     // Deux variantes du même schéma ne doivent pas remplir une séance.
-     if(patterns.has(pat))return false;
-     if(group==="shoulder"&&pat==="press-vertical"&&groups.includes("chest")&&selected.some(x=>x.group==="chest"))return false;
-     return true;
-    });
-    if(!candidate)continue;
-    selected.push({entry:candidate,group});used.add(candidate[0]);patterns.add(pattern(candidate[0]));groupCount[group]=(groupCount[group]||0)+1;
+  const mode=style<0?idx%3:style,selected=[],used=new Set(),usedPatterns=new Set(),groupCount={};
+  const pools=groups.map(group=>({group,pool:(source[group]||[]).filter(e=>settings.equipment!=="basic"||basicAllowed.includes(e[0]))}));
+  const candidates=[];
+  pools.forEach(({group,pool})=>pool.forEach(entry=>{
+   const p=pattern(entry[0]),roles=roleFor(name,group),roleIndex=roles.indexOf(p);
+   if(roleIndex<0)return;
+   // Le Push ne doit pas gaspiller ses créneaux sur les trapèzes ou l'arrière d'épaule.
+   if(name.toLowerCase().includes("push")&&(p==="rear-delt"||p==="traps"))return;
+   if(name.toLowerCase().includes("pull")&&p==="vertical-press")return;
+   let score=roleIndex*10+(seen[entry[0]]||0)*4;
+   if(mode===0&&compoundPattern(p))score-=2;
+   if(mode===1&&/machine|poulie|pec deck/i.test(entry[0]))score-=3;
+   if(mode===2&&/haltères|barre|unilatéral|sac à dos/i.test(entry[0]))score-=3;
+   if(p==="accessory")score+=8;
+   candidates.push({entry,group,p,score});
+  }));
+  candidates.sort((a,b)=>a.score-b.score);
+  // Sélection par quota musculaire et schéma, plutôt que par ordre brut du catalogue.
+  const quotas=Object.fromEntries(groups.map(g=>[g,groupQuota(name,g)]));
+  for(const item of candidates){
+   if(selected.length>=maxExercises)break;
+   if((groupCount[item.group]||0)>=quotas[item.group]||used.has(item.entry[0]))continue;
+   const samePattern=selected.filter(x=>x.group===item.group&&x.p===item.p).length;
+   if(samePattern>=1)continue;
+   selected.push(item);used.add(item.entry[0]);groupCount[item.group]=(groupCount[item.group]||0)+1;
+  }
+  // Pour les séances généralistes, complète uniquement avec un mouvement complémentaire non redondant.
+  if(selected.length<Math.min(maxExercises,groups.length+1)){
+   for(const {group,pool} of pools){
+    if(selected.length>=Math.min(maxExercises,groups.length+1))break;
+    const candidate=pool.find(e=>!used.has(e[0])&&!selected.some(x=>x.group===group&&x.p===pattern(e[0]))&&!(name.toLowerCase().includes("push")&&["rear-delt","traps"].includes(pattern(e[0]))));
+    if(candidate){const p=pattern(candidate[0]);selected.push({entry:candidate,group,p,score:99});used.add(candidate[0]);}
    }
   }
-  // Complète avec un accessoire différent si le temps le permet.
-  if(selected.length<maxExercises){
-   for(let i=0;i<groups.length&&selected.length<maxExercises;i++){
-    const group=groups[i],candidate=poolByGroup[i].find(e=>!used.has(e[0])&&groupCount[group]<(mins<45?1:mins<75?2:3)&&!patterns.has(pattern(e[0])));
-    if(candidate){selected.push({entry:candidate,group});used.add(candidate[0]);patterns.add(pattern(candidate[0]));groupCount[group]=(groupCount[group]||0)+1;}
-   }
-  }
-  const exercises=selected.map(({entry,group},position)=>{
-   const compound=isCompound(entry[0]),p=prescription(compound);
-   let sets=p.sets;
-   if(count>=5&&position>=4)sets=Math.max(2,sets-1);
+  const exercises=selected.map(({entry,group,p},position)=>{
+   const compound=compoundPattern(p),pres=prescription(compound);
+   let sets=pres.sets;
+   if(count>=5&&position>=5)sets=Math.max(2,sets-1);
    if(mins<=45)sets=Math.min(3,sets);
    seen[entry[0]]=(seen[entry[0]]||0)+1;
    weeklySets[group]=(weeklySets[group]||0)+sets;
-   return {name:entry[0],muscle:entry[1],group,kind:compound?"compound":"isolation",pattern:pattern(entry[0]),sets,reps:p.reps,rest:p.rest};
+   return {name:entry[0],muscle:entry[1],group,kind:compound?"compound":"isolation",pattern:p,sets,reps:pres.reps,rest:pres.rest};
   });
   return {name,day:selectedDays[idx]||days[idx],exercises};
  });
- // Ajuste les volumes hebdomadaires : les groupes sollicités plusieurs fois ne reçoivent pas le même volume à chaque séance.
  const targetSets={chest:count<=2?8:count<=4?10:12,back:count<=2?8:count<=4?10:12,legs:count<=2?8:count<=4?10:12,shoulder:count<=2?6:count<=4?8:10,biceps:count<=2?4:count<=4?6:8,triceps:count<=2?4:count<=4?6:8,core:count<=2?4:count<=4?6:8};
  Object.keys(targetSets).forEach(group=>{
   const entries=sessions.flatMap(session=>session.exercises.filter(e=>e.group===group));
-  if(!entries.length)return;
   let total=entries.reduce((sum,e)=>sum+e.sets,0);
-  while(total>targetSets[group]&&total>entries.length*2){
-   const item=entries.slice().reverse().find(e=>e.sets>2);if(!item)break;item.sets--;total--;
-  }
+  while(total>targetSets[group]&&total>entries.length*2){const item=entries.slice().reverse().find(e=>e.sets>2);if(!item)break;item.sets--;total--;}
  });
  const priorities=settings.weakPoints&&typeof settings.weakPoints==="object"?settings.weakPoints:{};
  Object.keys(priorities).forEach(group=>{
   const priority=Math.max(0,Math.min(3,Number(priorities[group])||0));
-  if(!priority)return;
   const entries=sessions.flatMap(session=>session.exercises.filter(e=>e.group===group));
-  if(!entries.length)return;
-  const bonus=priority===1?1:priority===2?2:3;
-  entries.slice(0,Math.min(entries.length,priority===3?2:1)).forEach(e=>e.sets=Math.min(4,e.sets+bonus));
+  if(!priority||!entries.length)return;
+  entries.slice(0,priority===3?2:1).forEach(e=>e.sets=Math.min(4,e.sets+priority));
  });
  return sessions;
 }
