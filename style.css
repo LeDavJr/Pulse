@@ -471,3 +471,13 @@
 .workout-rir-control select:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .workout-set-controls .workout-rest-start{min-height:36px}
 @media(max-width:520px){.workout-set-controls{gap:8px}.workout-rir-control{min-width:150px}.workout-set-done{min-height:34px;padding:0 8px}.workout-rir-info>div{left:-8px}}
+
+
+/* Correctif de grille : chaque série garde ses champs charge/répétitions sur la première ligne */
+.workout-set-row{display:grid!important;grid-template-columns:30px minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto auto;align-items:center;column-gap:10px;row-gap:8px}
+.workout-set-row>b{grid-column:1;grid-row:1}
+.workout-set-row>input[name^="w-"]{grid-column:2;grid-row:1;width:100%;min-width:0}
+.workout-set-row>input[name^="r-"]{grid-column:3;grid-row:1;width:100%;min-width:0}
+.workout-set-row>.workout-set-controls{grid-column:2/4;grid-row:2;min-width:0}
+.workout-set-row>.workout-set-controls>.workout-rest-start{flex:0 0 auto;margin-left:auto}
+@media(max-width:520px){.workout-set-row{grid-template-columns:24px minmax(0,1fr) minmax(0,1fr)!important;column-gap:7px}.workout-set-row>.workout-set-controls{grid-column:2/4}}
