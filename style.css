@@ -598,3 +598,43 @@
   .pulse-account-email { max-width:calc(100vw - 115px); }
   .recipe-macro-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+
+/* PULSE mobile — corrections ciblées d'après les captures iPhone */
+@media (max-width:700px) {
+  /* Les cartes du point du jour deviennent des lignes larges, pas des colonnes étroites. */
+  .dashboard-summary-grid { grid-template-columns:minmax(0,1fr)!important; gap:9px; }
+  .dashboard-summary-grid article { display:flex; flex-direction:row; align-items:center!important; gap:13px; min-height:0; padding:13px 14px; }
+  .dashboard-summary-grid article>span { width:42px; height:42px; flex:0 0 42px; font-size:19px; }
+  .dashboard-summary-grid article div { flex:1 1 auto; min-width:0; }
+  .dashboard-summary-grid strong { font-size:14px; line-height:1.3; }
+  .dashboard-summary-grid small { font-size:12px; line-height:1.4; }
+  .dashboard-quick-card { flex-wrap:nowrap; }
+  .dashboard-quick-controls { flex-wrap:wrap; }
+  /* Champs natifs iOS : le date input ne doit jamais dépasser la carte. */
+  .form-grid { grid-template-columns:minmax(0,1fr)!important; }
+  .form-grid>label { display:block; min-width:0; width:100%; }
+  .form-grid input,.form-grid select,.form-grid textarea,
+  .form-grid input[type="date"] { display:block; width:100%; min-width:0; max-width:100%; box-sizing:border-box; }
+  input[type="date"] { -webkit-appearance:none; appearance:none; }
+  /* Calendrier : sept colonnes strictement contenues dans le panneau. */
+  .workout-calendar { width:100%; min-width:0; overflow:hidden; box-sizing:border-box; }
+  .workout-calendar-grid { width:100%; max-width:100%; grid-template-columns:repeat(7,minmax(0,1fr))!important; gap:4px; box-sizing:border-box; }
+  .workout-calendar-day { min-width:0; padding:7px 1px; overflow:hidden; }
+  .workout-calendar-day b { font-size:10px; }
+  .workout-calendar-day span { font-size:8px; overflow-wrap:anywhere; }
+  /* Cases compactes et cohérentes, notamment la permission NEXA. */
+  input[type="checkbox"] { -webkit-appearance:none; appearance:none; display:inline-grid!important; place-content:center; flex:0 0 20px; width:20px!important; min-width:20px!important; height:20px!important; min-height:20px!important; margin:0 8px 0 0!important; padding:0!important; border:1.5px solid #71816f!important; border-radius:5px!important; background:#172019!important; vertical-align:middle; }
+  input[type="checkbox"]::before { content:""; width:10px; height:6px; border-left:2px solid #132016; border-bottom:2px solid #132016; transform:rotate(-45deg) scale(0); transform-origin:center; }
+  input[type="checkbox"]:checked { background:var(--green,#b7f36b)!important; border-color:var(--green,#b7f36b)!important; }
+  input[type="checkbox"]:checked::before { transform:rotate(-45deg) scale(1); }
+  input[type="checkbox"]:focus-visible { outline:2px solid var(--green,#b7f36b); outline-offset:3px; }
+  .workout-set-done { min-height:38px; }
+  .workout-set-done input[type="checkbox"] { flex:0 0 18px; width:18px!important; min-width:18px!important; height:18px!important; min-height:18px!important; margin:0!important; }
+}
+@media (max-width:420px) {
+  .dashboard-summary-grid article { padding:12px; }
+  .dashboard-summary-grid article>span { width:38px; height:38px; flex-basis:38px; }
+  .workout-calendar-grid { gap:3px; }
+  .workout-calendar-day { padding:6px 0; }
+}
