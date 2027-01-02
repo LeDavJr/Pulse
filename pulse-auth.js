@@ -7,17 +7,25 @@
  let blank={members:[{id:"me",firstName:"Mon",lastName:"profil",activity:"1.2",goal:"maintain",monthlyRate:"1",weighIns:[],activities:[]}],activeId:"me"};
  localStorage.setItem(APP,JSON.stringify(data?.app_data&&Object.keys(data.app_data).length?data.app_data:blank));
  localStorage.setItem(WORK,JSON.stringify(data?.workout_data||{}));
- ready=true;$("#pulse-account-email").textContent=u.email||"";gate(false);refreshBilling();
+ ready=true;$("#pulse-account-email").textContent=u.email||"";gate(false);await refreshBilling();
  window.dispatchEvent(new CustomEvent("pulse-data-ready",{detail:{user:u}}))
 }async function persist(){if(!ready||!user)return;let app={},work={};try{app=JSON.parse(localStorage.getItem(APP)||"{}")}catch{}try{work=JSON.parse(localStorage.getItem(WORK)||"{}")}catch{}let uid=user.id;writing=writing.catch(()=>{}).then(async()=>{let {error}=await client.from("pulse_user_data").upsert({user_id:uid,app_data:app,workout_data:work,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(error)console.error("PULSE cloud save:",error)});return writing}$("#pulse-auth-toggle").addEventListener("click",()=>modeSet(mode==="login"?"signup":"login"));$("#pulse-auth-form").addEventListener("submit",async e=>{e.preventDefault();let email=$("#pulse-auth-email").value.trim(),password=$("#pulse-auth-password").value;$("#pulse-auth-submit").disabled=true;msg(mode==="login"?"Connexion…":"Création du compte…");try{if(mode==="login"){let {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;await hydrate(data.user)}else{let {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error;if(data.session&&data.user)await hydrate(data.user);else msg("Compte créé. Confirme ton adresse e-mail avec le lien reçu, puis connecte-toi.")}}catch(err){msg(err.message||"Une erreur est survenue.",true)}finally{$("#pulse-auth-submit").disabled=false}});async function refreshBilling(){
  const status=$("#pulse-subscription-status"),upgrade=$("#pulse-upgrade"),manage=$("#pulse-manage-billing");
- if(!user||!ready)return;
+ if(!user||!ready)return false;
  status.textContent="Vérification de ton abonnement…";
+ const table=$("#pulse-pricing-table");
+ if(table){table.setAttribute("client-reference-id",user.id);if(user.email)table.setAttribute("customer-email",user.email)}
+ const billingEmail=$("#pulse-billing-email");if(billingEmail)billingEmail.textContent=user.email||"";
  const {data,error}=await client.from("pulse_subscriptions").select("status,stripe_customer_id").eq("user_id",user.id).maybeSingle();
- if(error){status.textContent="Impossible de vérifier l’abonnement pour le moment.";return}
- const active=!!data&&["active","trialing","past_due"].includes(data.status);
- status.textContent=active?(data.status==="trialing"?"Essai Premium actif.":data.status==="past_due"?"Paiement à régulariser.":"Abonnement Premium actif."):"Tu utilises actuellement la version gratuite.";
+ if(error){status.textContent="Impossible de vérifier l’abonnement pour le moment.";$("#pulse-billing-gate-message").textContent="La vérification de ton abonnement a échoué. Réessaie dans un instant.";return false}
+ const active=!!data&&["active","trialing"].includes(data.status);
+ status.textContent=active?(data.status==="trialing"?"Essai Premium actif.":"Abonnement Premium actif."):"Aucun abonnement actif.";
  upgrade.hidden=active;manage.hidden=!data?.stripe_customer_id;
+ $("#pulse-billing-gate").hidden=active;
+ document.body.classList.toggle("billing-required",!active);
+ if(active)$("#pulse-billing-gate-message").textContent="";
+ else $("#pulse-billing-gate-message").textContent="Choisis ton mode d’essai pour accéder à PULSE.";
+ return active;
 }
 async function billingAction(button,fnName){
  const message=$("#pulse-billing-message");if(!ready||!user){message.textContent="Connecte-toi pour continuer.";return}
@@ -30,5 +38,7 @@ async function billingAction(button,fnName){
  }catch(error){message.textContent=error.message||"Une erreur est survenue.";button.disabled=false}
 }
 $("#pulse-upgrade").addEventListener("click",()=>billingAction($("#pulse-upgrade"),"pulse-create-checkout"));
+$("#pulse-billing-card").addEventListener("click",()=>billingAction($("#pulse-billing-card"),"pulse-create-checkout"));
+$("#pulse-billing-refresh").addEventListener("click",async()=>{const b=$("#pulse-billing-refresh");b.disabled=true;$("#pulse-billing-gate-message").textContent="Vérification en cours…";try{const active=await refreshBilling();if(!active)$("#pulse-billing-gate-message").textContent="L’essai ou l’abonnement n’est pas encore confirmé par Stripe. Patiente quelques secondes puis réessaie."}finally{b.disabled=false}});
 $("#pulse-manage-billing").addEventListener("click",()=>billingAction($("#pulse-manage-billing"),"pulse-customer-portal"));
 $("#pulse-signout").addEventListener("click",async()=>{await persist();await client.auth.signOut();user=null;ready=false;localStorage.removeItem(APP);localStorage.removeItem(WORK);gate(true);modeSet("login");msg("Tu es déconnecté.")});window.PULSE_AUTH={client,persist,get user(){return user},get ready(){return ready}};client.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){user=null;ready=false;localStorage.removeItem(APP);localStorage.removeItem(WORK);gate(true);modeSet("login");msg("Tu es déconnecté.")}});(async()=>{let {data,error}=await client.auth.getSession();if(error){gate(true);msg(error.message,true)}else if(data.session)await hydrate(data.session.user);else{user=null;ready=false;localStorage.removeItem(APP);localStorage.removeItem(WORK);gate(true);modeSet("login") }})()})();
