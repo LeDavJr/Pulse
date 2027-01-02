@@ -270,7 +270,7 @@
         if(!candidates.length)candidates=recipes.filter(r=>r.meal_type===meal&&recipeMatchesExclusions(r,exclusions));
         const fresh=candidates.filter(r=>!used.has(r.id)),pool=fresh.length?fresh:candidates;
         const share=(mealWeights[meal]||0)/mealTotal,budget=profile?.target?plannedMealCalories(profile.target)*share:0;
-        const targets=dailyMacros?{protein:dailyMacros.protein*share,carbs:dailyMacros.carbs*share,fat:dailyMacros.fat*share}:null;
+        const targets=dailyMacros?{protein:dailyMacros.protein*(1-MEAL_CALORIE_RESERVE)*share,carbs:dailyMacros.carbs*(1-MEAL_CALORIE_RESERVE)*share,fat:dailyMacros.fat*(1-MEAL_CALORIE_RESERVE)*share}:null;
         const scored=pool.map(recipe=>{
           const kcal=number(recipe.calories),factor=budget>0&&kcal>0?budget/kcal:1;
           const nutrition=adjustedRecipeNutrition(recipe,factor);
