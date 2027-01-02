@@ -290,3 +290,10 @@
 .planner-day-chevron::before{content:"";width:8px;height:8px;border-right:2px solid var(--green);border-bottom:2px solid var(--green);transform:translateY(-2px) rotate(45deg);transition:transform .2s ease}
 .planner-day[open] .planner-day-chevron{background:rgba(130,180,105,.16)}
 .planner-day[open] .planner-day-chevron::before{transform:translateY(2px) rotate(225deg)}
+
+
+/* Planning : chevron minimaliste, sans cadre ni pastille */
+.planner-day-chevron{display:inline-grid;place-items:center;width:22px;height:22px;margin-left:2px;border:0;border-radius:0;background:transparent;color:transparent;font-size:0;transition:none}
+.planner-day-chevron::before{content:"";width:7px;height:7px;border-right:1.6px solid #aeb9aa;border-bottom:1.6px solid #aeb9aa;transform:translateY(-2px) rotate(45deg);transition:transform .22s ease,border-color .22s ease}
+.planner-day[open] .planner-day-chevron::before{transform:translateY(2px) rotate(225deg);border-color:var(--green)}
+.planner-day[open] .planner-day-chevron{background:transparent}
