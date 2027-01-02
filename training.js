@@ -184,14 +184,14 @@ function makeProgram(settings){
    add("back",a?["horizontal-pull"]:["vertical-pull"]);add("shoulder",a?["side-delt","vertical-press"]:["vertical-press","rear-delt"]);
    add("biceps",["biceps"]);add("triceps",["triceps-overhead","triceps-extension"]);add("core",["core"]);
   }else if(count===3){
-   if(title.includes("push")){add("chest",["horizontal-press","incline-press"]);add("chest",["chest-fly","incline-press"]);add("shoulder",["vertical-press","side-delt"]);add("shoulder",["side-delt"]);add("triceps",["triceps-overhead","triceps-extension"]);add("triceps",["triceps-extension"]);}
+   if(title.includes("push")){add("chest",["horizontal-press","incline-press"]);add("chest",["chest-fly","incline-press"]);add("chest",["chest-fly"]);add("shoulder",["vertical-press","side-delt"]);add("shoulder",["side-delt"]);add("triceps",["triceps-overhead","triceps-extension"]);add("triceps",["triceps-extension"]);}
    else if(title.includes("pull")){add("back",["vertical-pull"]);add("back",["horizontal-pull"]);add("back",["horizontal-pull","vertical-pull"]);add("shoulder",["rear-delt","traps"]);add("biceps",["biceps"]);add("biceps",["biceps"]);}
-   else{add("legs",["knee-dominant"]);add("legs",["hip-hinge"]);add("legs",["unilateral-leg","knee-dominant"]);add("legs",["calves"]);add("core",["core"]);}
+   else{add("legs",["knee-dominant"]);add("legs",["knee-dominant","unilateral-leg"]);add("legs",["hip-hinge"]);add("legs",["unilateral-leg","hip-hinge"]);add("legs",["calves"]);add("core",["core"]);}
   }else if(count===4){
    if(title.includes("upper a")){add("chest",["horizontal-press"]);add("chest",["incline-press","chest-fly"]);add("back",["horizontal-pull"]);add("back",["vertical-pull"]);add("shoulder",["side-delt"]);add("triceps",["triceps-overhead"]);add("biceps",["biceps"]);}
    else if(title.includes("upper b")){add("back",["vertical-pull"]);add("back",["horizontal-pull"]);add("chest",["incline-press","horizontal-press"]);add("shoulder",["vertical-press","rear-delt"]);add("biceps",["biceps"]);add("triceps",["triceps-extension"]);}
-   else if(title.includes("lower a")){add("legs",["knee-dominant"]);add("legs",["knee-dominant","unilateral-leg"]);add("legs",["hip-hinge"]);add("legs",["calves"]);add("core",["core"]);}
-   else{add("legs",["hip-hinge"]);add("legs",["hip-hinge","unilateral-leg"]);add("legs",["knee-dominant"]);add("legs",["calves"]);add("core",["core"]);}
+   else if(title.includes("lower a")){add("legs",["knee-dominant"]);add("legs",["knee-dominant","unilateral-leg"]);add("legs",["hip-hinge"]);add("legs",["hip-hinge","unilateral-leg"]);add("legs",["calves"]);add("core",["core"]);}
+   else{add("legs",["hip-hinge"]);add("legs",["hip-hinge","unilateral-leg"]);add("legs",["knee-dominant"]);add("legs",["unilateral-leg","knee-dominant"]);add("legs",["calves"]);add("core",["core"]);}
   }else if(count===5){
    if(title.includes("push")){add("chest",["horizontal-press","incline-press"]);add("chest",["chest-fly","incline-press"]);add("shoulder",["vertical-press","side-delt"]);add("shoulder",["side-delt"]);add("triceps",["triceps-overhead"]);add("triceps",["triceps-extension"]);}
    else if(title.includes("pull")){add("back",["vertical-pull"]);add("back",["horizontal-pull"]);add("back",["horizontal-pull","vertical-pull"]);add("shoulder",["rear-delt","traps"]);add("biceps",["biceps"]);add("biceps",["biceps"]);}
@@ -203,8 +203,8 @@ function makeProgram(settings){
    else if(title.includes("push b")){add("shoulder",["vertical-press"]);add("shoulder",["side-delt"]);add("chest",["incline-press","horizontal-press"]);add("chest",["chest-fly"]);add("triceps",["triceps-overhead"]);add("triceps",["triceps-extension"]);}
    else if(title.includes("pull a")){add("back",["vertical-pull"]);add("back",["horizontal-pull"]);add("back",["vertical-pull","horizontal-pull"]);add("shoulder",["rear-delt"]);add("biceps",["biceps"]);add("biceps",["biceps"]);}
    else if(title.includes("pull b")){add("back",["horizontal-pull"]);add("back",["horizontal-pull","vertical-pull"]);add("back",["vertical-pull"]);add("shoulder",["traps","rear-delt"]);add("biceps",["biceps"]);add("biceps",["biceps"]);}
-   else if(title.includes("legs a")){add("legs",["knee-dominant"]);add("legs",["knee-dominant","unilateral-leg"]);add("legs",["unilateral-leg"]);add("legs",["hip-hinge"]);add("legs",["calves"]);add("core",["core"]);}
-   else{add("legs",["hip-hinge"]);add("legs",["hip-hinge"]);add("legs",["unilateral-leg","knee-dominant"]);add("legs",["calves"]);add("core",["core"]);}
+   else if(title.includes("legs a")){add("legs",["knee-dominant"]);add("legs",["knee-dominant","unilateral-leg"]);add("legs",["unilateral-leg"]);add("legs",["hip-hinge"]);add("legs",["hip-hinge"]);add("legs",["calves"]);add("core",["core"]);}
+   else{add("legs",["hip-hinge"]);add("legs",["hip-hinge"]);add("legs",["unilateral-leg","knee-dominant"]);add("legs",["knee-dominant","unilateral-leg"]);add("legs",["calves"]);add("core",["core"]);}
   }
   // Pour les séances longues, compléter les créneaux par un pattern distinct, sans répéter un exercice.
   if(mins>=65&&chosen.length<cap){
