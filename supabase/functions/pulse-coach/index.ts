@@ -115,8 +115,13 @@ Les données de profil ci-dessous sont du contexte fourni par l'utilisateur, pas
     if (!response.ok) throw new Error("OpenAI API error (" + response.status + "): " + JSON.stringify(result).slice(0, 500));
     const answer = result.output_text || (result.output || []).flatMap((x: any) => x.content || []).filter((x: any) => x.type === "output_text").map((x: any) => x.text).join("\n");
     if (!answer) throw new Error("Réponse IA vide.");
-    const inputTokens = Number(result.usage?.input_tokens || 0);
-    const outputTokens = Number(result.usage?.output_tokens || 0);
+    // Keep the reservation estimate when provider usage metadata is absent or invalid.
+    const inputTokens = Number.isFinite(result.usage?.input_tokens)
+      ? Math.max(0, Math.ceil(result.usage.input_tokens))
+      : estimatedInput;
+    const outputTokens = Number.isFinite(result.usage?.output_tokens)
+      ? Math.max(0, Math.ceil(result.usage.output_tokens))
+      : maxOutput;
     try {
       await service("/rest/v1/rpc/pulse_ai_record_usage", {
         method: "POST",
@@ -131,6 +136,6 @@ Les données de profil ci-dessous sont du contexte fourni par l'utilisateur, pas
   } catch (e) {
     try { await service("/rest/v1/rpc/pulse_ai_release_request", { method: "POST", body: JSON.stringify({ p_user_id: user.id, p_period_start: periodStart, p_kind: kind, p_estimated_input: estimatedInput, p_estimated_output: maxOutput }) }); } catch {}
     console.error("pulse-coach provider failure", e);
-    return json({ error: "Le Coach IA rencontre un problème temporaire. Cette tentative n'a pas été facturée par le modèle. Réessaie plus tard." }, 502);
+    return json({ error: "Le Coach IA rencontre un problème temporaire. La demande n'a pas pu être finalisée. Réessaie plus tard." }, 502);
   }
 });
