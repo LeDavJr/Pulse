@@ -277,3 +277,9 @@
 .planner-day-content>.planner-target{margin:12px 0}
 .planner-day-summary:hover{background:rgba(130,180,105,.06)}
 @media(max-width:520px){.planner-day-summary{min-height:58px;padding:13px}.planner-day-title{font-size:14px}.planner-day-meta{gap:8px;font-size:10px}.planner-day-content{padding:0 10px 12px}}
+
+
+/* Flèche du planning : chevron discret, sans animation */
+.planner-day-chevron{position:relative;display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line);border-radius:9px;color:transparent;font-size:0;transition:none}
+.planner-day-chevron::before{content:"";width:7px;height:7px;border-right:1.7px solid var(--green);border-bottom:1.7px solid var(--green);transform:translateY(-2px) rotate(45deg);transition:none}
+.planner-day[open] .planner-day-chevron::before{transform:translateY(2px) rotate(225deg)}
