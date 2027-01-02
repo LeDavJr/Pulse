@@ -702,3 +702,5 @@ body.billing-required .shell{display:none!important}
 .pulse-billing-refresh{border:0;background:transparent;color:var(--green);font-weight:800;cursor:pointer;padding:8px 0}
 .pulse-billing-footnote{font-size:11px;color:var(--muted);line-height:1.6;margin-top:22px}
 @media(max-width:720px){.pulse-billing-option p{min-height:0}.pulse-billing-card{padding:22px 17px}.pulse-billing-gate{padding:12px}}
+
+.pulse-temporary-access{display:block;width:100%;margin-top:8px;color:#d9e8d1;text-decoration:underline;text-underline-offset:3px}

@@ -45,6 +45,7 @@ async function billingAction(button,fnName){
  }catch(error){message.textContent=error.message||"Une erreur est survenue.";button.disabled=false}
 }
 $("#pulse-upgrade").addEventListener("click",()=>billingAction($("#pulse-upgrade"),"pulse-create-checkout"));
+$("#pulse-temporary-access").addEventListener("click",()=>{$("#pulse-billing-gate").hidden=true;document.body.classList.remove("billing-required");$("#pulse-billing-gate-message").textContent="Accès temporaire de test activé sur cet appareil. Aucun abonnement n’a été créé.";});
 $("#pulse-billing-refresh").addEventListener("click",async()=>{const b=$("#pulse-billing-refresh");b.disabled=true;$("#pulse-billing-gate-message").textContent="Vérification en cours…";try{const active=await refreshBilling();if(!active)$("#pulse-billing-gate-message").textContent="L’essai ou l’abonnement n’est pas encore confirmé par Stripe. Patiente quelques secondes puis réessaie."}finally{b.disabled=false}});
 $("#pulse-billing-signout").addEventListener("click",async()=>{await client.auth.signOut();user=null;ready=false;localStorage.removeItem(APP);localStorage.removeItem(WORK);$("#pulse-billing-gate").hidden=true;document.body.classList.remove("billing-required");gate(true);modeSet("login");msg("Tu es déconnecté.")});
 $("#pulse-manage-billing").addEventListener("click",()=>billingAction($("#pulse-manage-billing"),"pulse-customer-portal"));
