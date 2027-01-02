@@ -249,3 +249,15 @@
 #planning>.disclaimer{padding:0 4px;line-height:1.6}
 @media(max-width:850px){#planning .weekly-meal-plan{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){#planning>.section-heading{align-items:flex-start;flex-direction:column;padding:21px 18px}#planning>.section-heading .button{width:100%}#planning .weekly-meal-plan{grid-template-columns:1fr}#planning .planner-summary{padding:18px}#planning .planner-summary .button{width:100%}#planning .planner-day{padding:14px}#planning .planner-calorie-card,#planning .planner-shopping{padding:17px}}
+
+/* Export PDF de la liste de courses */
+#planning .planner-heading-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.shopping-export-modal{width:min(480px,100%);max-height:90vh;overflow:auto;background:#172019;border:1px solid #3b493c;border-radius:18px;padding:24px;box-shadow:0 20px 70px #0009}
+.shopping-export-modal h2{font:800 23px var(--display);margin:7px 0}
+.shopping-export-modal>label{display:block;color:#bdc8bd;font-size:12px;margin:20px 0 7px}
+.shopping-export-preview{margin-top:14px;padding:13px;border:1px solid #354536;border-radius:11px;background:#111813}
+.shopping-export-preview>strong{display:block;color:var(--green);font-size:12px;margin-bottom:8px}
+.shopping-export-preview>div{display:grid;gap:7px}
+.shopping-export-preview span,.shopping-export-preview small{font-size:11px;color:#c1cdbf}
+.shopping-export-modal .planner-modal-actions{margin-top:18px}
+@media(max-width:600px){#planning .planner-heading-actions{width:100%;display:grid;grid-template-columns:1fr}#planning .planner-heading-actions .button{width:100%}.shopping-export-modal{padding:19px}}
