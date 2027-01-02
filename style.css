@@ -452,3 +452,22 @@
 .workout-live-track{height:8px;overflow:hidden;border-radius:20px;background:var(--line)}
 .workout-live-track i{display:block;height:100%;border-radius:inherit;background:var(--green);transition:width .2s ease}
 .workout-live-panel>p{font-size:.8rem;margin:10px 0 0}
+
+
+/* Saisie des séries : RIR lisible, expliqué et adapté au thème sombre */
+.workout-set-row{grid-template-columns:30px minmax(0,1fr) minmax(0,1fr);gap:8px 10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.045)}
+.workout-set-controls{grid-column:2/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
+.workout-set-done{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:rgba(183,243,107,.055);color:var(--text);font-size:12px;font-weight:650;cursor:pointer}
+.workout-set-done input{width:17px;height:17px;margin:0;accent-color:var(--green)}
+.workout-rir-control{display:grid;gap:5px;min-width:190px;flex:1}
+.workout-rir-heading{display:flex;align-items:center;gap:7px}
+.workout-rir-heading>label{font-size:11px;font-weight:750;color:var(--text)}
+.workout-rir-info{position:relative}
+.workout-rir-info>summary{display:grid;place-items:center;width:18px;height:18px;border:1px solid #71866c;border-radius:50%;color:var(--green);font-size:11px;font-weight:800;cursor:pointer;list-style:none}
+.workout-rir-info>summary::-webkit-details-marker{display:none}
+.workout-rir-info>div{position:absolute;z-index:30;top:24px;left:0;width:min(310px,calc(100vw - 70px));padding:12px 14px;border:1px solid #526b43;border-radius:11px;background:#172019;color:var(--text);box-shadow:0 12px 32px #0009;font-size:11px;line-height:1.5}
+.workout-rir-info p{margin:6px 0}.workout-rir-info ul{margin:7px 0 0;padding-left:17px}.workout-rir-info li{margin:3px 0;color:#d0d9ce}
+.workout-rir-control select{width:100%;min-height:38px;padding:8px 30px 8px 10px;border:1px solid #465b43;border-radius:9px;background:#19251c;color:var(--text);color-scheme:dark;font:600 12px inherit;cursor:pointer}
+.workout-rir-control select:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.workout-set-controls .workout-rest-start{min-height:36px}
+@media(max-width:520px){.workout-set-controls{gap:8px}.workout-rir-control{min-width:150px}.workout-set-done{min-height:34px;padding:0 8px}.workout-rir-info>div{left:-8px}}
