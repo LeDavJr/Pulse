@@ -501,3 +501,100 @@
  .workout-set-row .workout-rir-control{min-width:0}
  .workout-set-row .workout-set-done{padding:0 7px;font-size:11px}
 }
+
+
+/* PULSE — finition responsive globale (téléphones et petits écrans) */
+@media (max-width:700px) {
+  /* Le sélecteur authentifié a une spécificité supérieure à .shell : on le redéfinit ici. */
+  body.authenticated .shell { display:block; min-height:100dvh; width:100%; }
+  .main { display:block; min-width:0; overflow-x:clip; }
+  .view { width:100%; min-width:0; }
+  .section-heading { margin:22px 0 14px; }
+  .section-heading > div { min-width:0; width:100%; }
+  .section-heading h2 { font-size:clamp(20px,6vw,25px); line-height:1.2; overflow-wrap:anywhere; }
+  .section-heading .muted { line-height:1.5; }
+  .section-heading > .button,
+  .section-heading > .planner-heading-actions { width:100%; }
+  .section-heading > .button { white-space:normal; }
+  .panel { border-radius:12px; }
+  .content-grid,.stats-grid,.member-grid,.form-grid,.recipe-layout,.recipe-auth,
+  .recipe-filters,.recipe-form-grid,.planner-meals,.planner-modal-grid,
+  .workout-session-grid,.coach-layout { min-width:0; }
+  .content-grid > *, .form-grid > *, .recipe-layout > *, .coach-layout > * { min-width:0; }
+  .form-grid label,.stacked-form label,.member-form label { min-width:0; }
+  input,select,textarea { max-width:100%; }
+  textarea { resize:vertical; }
+  .button,.text-button { max-width:100%; white-space:normal; }
+  .topbar { align-items:flex-start; }
+  .topbar h1 { line-height:1.2; }
+  .top-actions > * { min-width:0; }
+  .top-actions #active-member { flex:1 1 130px; }
+  .welcome-card { gap:12px; }
+  .welcome-card > div:first-child { min-width:0; }
+  .welcome-card p { line-height:1.5; }
+  .stats-grid { align-items:stretch; }
+  .stat-card { overflow-wrap:anywhere; }
+  .stat-card small { line-height:1.4; }
+  .result-panel { min-width:0; }
+  .result-panel > * { min-width:0; }
+  .nutrition-intro { gap:13px; }
+  .nutrition-intro > div:last-child { min-width:0; }
+  .nutrition-target { font-size:clamp(22px,7vw,30px); overflow-wrap:anywhere; }
+  .planner-heading-actions { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
+  .planner-heading-actions .button { width:100%; }
+  .planner-summary { min-width:0; }
+  .planner-summary > div { min-width:0; }
+  .planner-day,.planner-meal,.recipe-card,.recipe-ingredient-builder { min-width:0; }
+  .recipe-tabs { flex-wrap:nowrap; overflow-x:auto; padding-bottom:5px; scrollbar-width:thin; }
+  .recipe-tab { flex:0 0 auto; }
+  .recipe-card-head,.recipe-card-foot { flex-wrap:wrap; align-items:flex-start; }
+  .recipe-macro-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .recipe-macro-grid b { overflow-wrap:anywhere; }
+  .recipe-ingredient { min-width:0; }
+  .recipe-ingredient > * { min-width:0; overflow-wrap:anywhere; }
+  .recipe-auth-actions { flex-wrap:wrap; }
+  .recipe-auth-actions .button { flex:1 1 140px; }
+  .activity-row { min-width:0; }
+  .activity-info { overflow-wrap:anywhere; }
+  .dashboard-summary-grid,.dashboard-week-grid,.dashboard-month-grid,
+  .dashboard-milestones,.dashboard-macros,.body-composition-grid { min-width:0; }
+  .dashboard-summary-grid article,.dashboard-week-grid article,
+  .dashboard-month-grid article,.dashboard-milestones article { min-width:0; }
+  .dashboard-summary-grid strong,.dashboard-summary-grid small { overflow-wrap:anywhere; }
+  .workout-calendar-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .workout-live-top,.workout-live-progress-copy { align-items:flex-start; flex-wrap:wrap; }
+  .workout-history-item { min-width:0; }
+  .workout-history-details { overflow-wrap:anywhere; }
+  .workout-history-set-head,.workout-history-set { grid-template-columns:40px minmax(0,1fr) minmax(0,1fr); }
+  .coach-chat-panel,.coach-side { min-width:0; }
+  .coach-chat-head { gap:10px; }
+  .coach-chat-head .button { width:100%; }
+  .coach-messages { overflow-wrap:anywhere; }
+  footer { padding-bottom:12px; }
+}
+@media (max-width:420px) {
+  .main { padding-left:10px; padding-right:10px; }
+  .panel { padding:13px; }
+  .stats-grid { gap:7px; }
+  .stat-card { padding:10px; }
+  .stat-name { font-size:10px; }
+  .stat-card strong { font-size:clamp(17px,5.5vw,21px); }
+  .dashboard-summary-grid { gap:7px; }
+  .dashboard-summary-grid article { align-items:flex-start; }
+  .dashboard-summary-grid article>span { width:30px; height:30px; flex-basis:30px; }
+  .recipe-macro-grid { gap:5px; }
+  .recipe-macro-grid b { font-size:13px; }
+  .recipe-macro-grid small { font-size:8px; }
+  .workout-calendar-grid { gap:5px; }
+  .workout-calendar-day { padding:8px 3px; }
+  .workout-calendar-day b { font-size:10px; }
+  .sidebar .nav { min-width:0; flex:1 1 0; max-width:none; padding-left:2px; padding-right:2px; }
+  .sidebar .nav span { font-size:9px; }
+}
+@media (max-width:360px) {
+  .sidebar .nav span { font-size:8px; }
+  .sidebar .nav { gap:3px; }
+  .top-actions { gap:6px; }
+  .pulse-account-email { max-width:calc(100vw - 115px); }
+  .recipe-macro-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
