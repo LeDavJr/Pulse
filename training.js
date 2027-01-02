@@ -448,7 +448,10 @@ function render(){
    const draft=sessionDraft(data,index)||{sessionIndex:index,date:localDate(),startedAt:new Date().toISOString(),exercises:{}};
    draft.exercises=draft.exercises||{};draft.exercises[ex.name]={sets,savedAt:new Date().toISOString()};
    draft.updatedAt=new Date().toISOString();data.inProgressBySession[index]=draft;
-   save(data);button.textContent="Exercice enregistré ✓";button.classList.add("is-saved");
+   save(data);
+   const live=workoutForm.querySelector(".workout-live-panel"),count=Object.keys(draft.exercises).filter(name=>session.exercises.some(item=>item.name===name)).length,total=session.exercises.length,pct=total?Math.round(count/total*100):0;
+   if(live){live.querySelector("[data-live-count]").textContent=count+" / "+total;live.querySelector("[data-live-bar]").style.width=pct+"%";live.querySelector(".eyebrow").textContent="SÉANCE EN COURS";live.querySelector(".workout-live-top strong").textContent="Ta séance est sauvegardée";live.querySelector("[data-live-hint]").textContent="Tu peux reprendre cette séance : tes exercices enregistrés sont conservés.";}
+   button.textContent="Exercice enregistré ✓";button.classList.add("is-saved");
    if(typeof window.toast==="function")window.toast(ex.name+" enregistré.");
   }));
   f.addEventListener("change",()=>{
