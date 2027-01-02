@@ -331,8 +331,8 @@
       const factor=profile?.target&&base>0?budget/base:1;
       (r.ingredients||[]).forEach(ing=>{
         const grams=number(ing.grams)*factor,name=String(ing.name||"Ingrédient").trim();
-        const isEgg=/^(?:œufs?|oeufs?)\\b/i.test(name);
-        const key=isEgg?"__oeufs__":name.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("fr").replace(/[’']/g,"'").replace(/\\s+/g," ").trim();
+        const isEgg=/^(?:œufs?|oeufs?)\b/i.test(name);
+        const key=isEgg?"__oeufs__":name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("fr").replace(/[’']/g,"'").replace(/\s+/g," ").trim();
         if(grams>0){if(!shopping[key])shopping[key]={name:isEgg?"Œufs":name,grams:0,isEgg};shopping[key].grams+=grams;}
       });
     }));
