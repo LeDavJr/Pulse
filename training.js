@@ -104,12 +104,12 @@ async function openExerciseHelp(name,muscle){
  }catch(error){console.error("PULSE exercise help",error);modal.querySelector("#exercise-demo-content").innerHTML='<p class="muted">Impossible de charger cette fiche pour le moment.</p>';}
 }
 function templates(n){
- if(n===1)return [["Full body",["chest","back","legs","shoulder","biceps","triceps","core"]]];
- if(n===2)return [["Full body A",["chest","back","legs","shoulder","triceps","core"]],["Full body B",["legs","back","chest","biceps","shoulder","core"]]];
- if(n===3)return [["Push · Poussée",["chest","shoulder","triceps"]],["Pull · Tirage",["back","biceps","core"]],["Legs · Jambes",["legs","core"]]];
- if(n===4)return [["Haut du corps A",["chest","back","shoulder","triceps","biceps"]],["Bas du corps A",["legs","core"]],["Haut du corps B",["back","chest","shoulder","biceps","triceps"]],["Bas du corps B",["legs","core"]]];
- if(n===5)return [["Pectoraux / épaules / triceps",["chest","shoulder","triceps"]],["Dos / biceps",["back","biceps","core"]],["Jambes",["legs","core"]],["Haut du corps",["chest","back","shoulder","biceps","triceps"]],["Bas du corps",["legs","core"]]];
- return [["Pectoraux / épaules / triceps",["chest","shoulder","triceps"]],["Dos / biceps",["back","biceps","core"]],["Jambes",["legs","core"]],["Pectoraux / épaules / triceps",["chest","shoulder","triceps"]],["Dos / biceps",["back","biceps","core"]],["Jambes",["legs","core"]]];
+ if(n<=1)return [["Full body",[ "chest","back","legs","shoulder","biceps","triceps","core" ]]];
+ if(n===2)return [["Full body A",[ "chest","back","legs","shoulder","triceps","core" ]],["Full body B",[ "legs","back","chest","biceps","shoulder","core" ]]];
+ if(n===3)return [["Push A · Poussée",[ "chest","shoulder","triceps" ]],["Pull A · Tirage",[ "back","biceps","core" ]],["Legs A · Jambes",[ "legs","core" ]]];
+ if(n===4)return [["Haut A · Force",[ "chest","back","shoulder","triceps","biceps" ]],["Bas A · Quadriceps",[ "legs","core" ]],["Haut B · Angles & volume",[ "back","chest","shoulder","biceps","triceps" ]],["Bas B · Chaîne postérieure",[ "legs","core" ]]];
+ if(n===5)return [["Push · Poussée",[ "chest","shoulder","triceps" ]],["Pull · Tirage",[ "back","biceps","core" ]],["Jambes · Complet",[ "legs","core" ]],["Haut · Rappel équilibré",[ "chest","back","shoulder","biceps","triceps" ]],["Bas · Rappel jambes",[ "legs","core" ]]];
+ return [["Push A · Pectoraux prioritaires",[ "chest","shoulder","triceps" ]],["Pull A · Dos largeur",[ "back","biceps","core" ]],["Legs A · Quadriceps",[ "legs","core" ]],["Push B · Épaules & angles",[ "chest","shoulder","triceps" ]],["Pull B · Dos épaisseur",[ "back","biceps","core" ]],["Legs B · Ischios & fessiers",[ "legs","core" ]]];
 }
 function objectivePrescription(objective,kind,level,exerciseReps){
  if(objective==="strength"){
@@ -124,52 +124,62 @@ function objectivePrescription(objective,kind,level,exerciseReps){
  return {sets:level==="beginner"?2:3,reps:"10–15",rest:"60–90 s"};
 }
 function makeProgram(settings){
- const selectedDays=Array.isArray(settings.days)&&settings.days.length?settings.days:days.slice(0,Number(settings.frequency));const count=selectedDays.length,mins=Number(settings.duration),level=settings.level,types=templates(count);
+ const selectedDays=Array.isArray(settings.days)&&settings.days.length?settings.days:days.slice(0,Number(settings.frequency));
+ const count=Math.max(1,Math.min(6,selectedDays.length)),mins=Number(settings.duration)||60,level=settings.level||"beginner",types=templates(count);
  const maxExercises=mins<=30?4:mins<=45?5:mins<=60?6:mins<=75?7:mins<=90?8:9;
- const factor=level==="beginner"?-1:level==="intermediate"?0:1;
+ const source=settings.equipment==="home"?homeLibrary:library;
+ const variant=settings.variant||"1",variantNumber=variant==="mix"?0:Math.max(0,Math.min(2,Number(variant)-1));
+ const exposures={};
+ const isCompound=name=>/développé|squat|presse|tirage|rowing|soulevé|hip thrust|pompes|fentes|traction|pike push/i.test(name);
+ const scoreExercise=(entry,mode)=>{
+  const name=entry[0].toLowerCase();
+  const compound=isCompound(name);
+  const machine=/machine|poulie|pec deck|convergent|presse|guidé/i.test(name);
+  const unilateral=/unilatéral|unilatérale|un bras|une jambe|bulgares|marchées|alternées/i.test(name);
+  const freeWeight=/haltères|barre|goblet|sac à dos|bouteilles/i.test(name);
+  if(mode===0)return (compound?0:4)+(machine?0:1)+(unilateral?1:0);
+  if(mode===1)return (machine?0:3)+(compound?1:0)+(unilateral?0:1);
+  return (unilateral?0:2)+(freeWeight?0:1)+(compound?1:0);
+ };
  const sessions=types.map(([name,groups],idx)=>{
-  const source=settings.equipment==="home"?homeLibrary:library;
-  const byGroup=groups.map(group=>(source[group]||[]).filter(e=>settings.equipment!=="basic"||basicAllowed.includes(e[0])));
-  const variant=settings.variant||"1";
-  const variantNumber=variant==="mix"?(idx%3):Math.max(0,Math.min(2,Number(variant)-1));
-  const rotated=byGroup.map((list,groupIndex)=>{
-   if(!list.length)return [];
-   const offset=(variantNumber+groupIndex)%list.length;
-   return list.map((_,n)=>list[(n+offset)%list.length]);
+  const lists=groups.map(group=>{
+   const list=(source[group]||[]).filter(e=>settings.equipment!=="basic"||basicAllowed.includes(e[0]));
+   const seen=exposures[group]||0;
+   const mode=variant==="mix"?(idx%3):variantNumber;
+   const ranked=list.slice().sort((x,y)=>scoreExercise(x,mode)-scoreExercise(y,mode));
+   if(!ranked.length)return [];
+   const offset=(seen*2+mode*3+idx)%ranked.length;
+   exposures[group]=seen+1;
+   return ranked.map((_,i)=>ranked[(i+offset)%ranked.length]);
   });
-  let picked=rotated.map(list=>list[0]).filter(Boolean);
-  // Complète chaque groupe avec des variantes différentes selon le programme choisi.
-  for(let round=1;picked.length<maxExercises;round++){
+  const picked=[],used=new Set();
+  for(let round=0;picked.length<maxExercises;round++){
    let added=false;
-   for(const list of rotated){if(list[round]&&picked.length<maxExercises){picked.push(list[round]);added=true;}}
+   for(const list of lists){
+    const candidate=list[round];
+    if(candidate&&!used.has(candidate[0])&&picked.length<maxExercises){picked.push(candidate);used.add(candidate[0]);added=true;}
+   }
    if(!added)break;
   }
   const exercises=picked.map(e=>{
-   const group=groups.find(g=>(source[g]||[]).includes(e))||groups[0];
-   const compound=/développé couché|développé incliné|développé épaules|squat|presse à cuisses|tirage vertical|rowing|pompes classiques|pompes inclinées|pompes serrées|pike push-ups|fentes arrière|soulevé de terre|hip thrust|traction/i.test(e[0]);
-   const prescription=objectivePrescription(settings.objective||"aesthetic",compound?"compound":"isolation",level,e[3]);return {name:e[0],muscle:e[1],group,kind:compound?"compound":"isolation",sets:prescription.sets,reps:prescription.reps,rest:prescription.rest};
-  }).sort((a,b)=>groups.indexOf(a.group)-groups.indexOf(b.group)||(a.kind==="compound"?0:1)-(b.kind==="compound"?0:1));
-  return {name,day:selectedDays[idx],exercises};
+   const group=groups.find(g=>(source[g]||[]).some(item=>item[0]===e[0]))||groups[0];
+   const compound=isCompound(e[0]);
+   const prescription=objectivePrescription(settings.objective||"aesthetic",compound?"compound":"isolation",level,e[3]);
+   return {name:e[0],muscle:e[1],group,kind:compound?"compound":"isolation",sets:prescription.sets,reps:prescription.reps,rest:prescription.rest};
+  }).sort((x,y)=>groups.indexOf(x.group)-groups.indexOf(y.group)||(x.kind==="compound"?0:1)-(y.kind==="compound"?0:1));
+  return {name,day:selectedDays[idx]||days[idx],exercises};
  });
  const priorities=settings.weakPoints&&typeof settings.weakPoints==="object"?settings.weakPoints:{};
- const validGroups=["chest","back","shoulder","biceps","triceps","legs","core"];
- for(const group of validGroups){
+ for(const group of ["chest","back","shoulder","biceps","triceps","legs","core"]){
   const priority=Math.max(0,Math.min(3,Number(priorities[group])||0));if(!priority)continue;
-  const source=settings.equipment==="home"?homeLibrary:library;
-  const allowed=(source[group]||[]).filter(e=>settings.equipment!=="basic"||basicAllowed.includes(e[0]));
-  if(!allowed.length)continue;
-  const main=sessions.find(s=>s.exercises.some(e=>e.group===group));
-  if(main){
-   const target=main.exercises.filter(e=>e.group===group).slice(0,priority===3?3:2);
-   target.forEach(e=>e.sets=Math.min(5,e.sets+1));
-  }
-  // Ajoute un rappel léger sur une autre séance, sans doubler un exercice déjà présent.
-  const secondary=sessions.find(s=>s!==main&&!s.exercises.some(e=>e.group===group));
-  if(secondary){
-   const candidate=allowed.find(e=>/écartés|élévations latérales|curl|extension|kickback|oiseau|mollets|gainage|rowing|pompes/i.test(e[0]))||allowed[allowed.length-1];
-   if(candidate&&!secondary.exercises.some(e=>e.name===candidate[0])){
-    secondary.exercises.push({name:candidate[0],muscle:candidate[1],group,kind:"isolation",...objectivePrescription(settings.objective||"aesthetic","isolation",level,candidate[3]),priorityReminder:true});
-   }
+  const matching=sessions.filter(session=>session.exercises.some(e=>e.group===group));
+  if(!matching.length)continue;
+  const main=matching[0],target=main.exercises.filter(e=>e.group===group).slice(0,priority===3?3:2);
+  target.forEach(e=>e.sets=Math.min(5,e.sets+1));
+  if(priority>=2&&matching[1]){
+   const second=matching[1],allowed=(source[group]||[]).filter(e=>(settings.equipment!=="basic"||basicAllowed.includes(e[0]))&&!second.exercises.some(x=>x.name===e[0]));
+   const candidate=allowed.find(e=>/écartés|élévations latérales|curl|extension|kickback|oiseau|mollets|gainage|unilatéral|face pull/i.test(e[0]))||allowed[0];
+   if(candidate){const p=objectivePrescription(settings.objective||"aesthetic","isolation",level,candidate[3]);second.exercises.push({name:candidate[0],muscle:candidate[1],group,kind:"isolation",...p,priorityReminder:true});}
   }
  }
  return sessions;
