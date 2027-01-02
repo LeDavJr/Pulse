@@ -33,8 +33,10 @@ function renderDashboardInsights(m){
  set("#summary-workout-note",sessions.length?"Séance(s) enregistrée(s) aujourd’hui":planned?"Pense à enregistrer ta séance après l’avoir terminée":"Tu peux ajouter une activité à tout moment.");
  set("#summary-meals",foods.length+" entrée(s) alimentaire(s)");
  set("#summary-meals-note",foods.length?Math.round(foods.reduce((n,x)=>n+(Number(x.calories)||0),0))+" kcal consommées":"Ajoute tes repas dans Nutrition.");
- set("#summary-water",waterPct+" %");set("#summary-water-note",waterGoal?glasses+" verre(s) sur environ "+Math.round(waterGoal*5):"Renseigne ton poids pour obtenir un repère.");
- set("#summary-protein",proteinPct+" %");set("#summary-protein-note",target?protein.toFixed(1)+" g sur "+Math.round(target)+" g":"Renseigne ton poids pour obtenir un repère.");
+ set("#summary-water",waterPct+" %");set("#summary-water-note",waterGoal?glasses+" verre(s) · "+(glasses*.2).toLocaleString("fr-FR",{minimumFractionDigits:1,maximumFractionDigits:1})+" L / "+waterGoal.toLocaleString("fr-FR",{minimumFractionDigits:1,maximumFractionDigits:1})+" L":"Renseigne ton poids pour obtenir un repère.");
+ set("#summary-protein",proteinPct+" %");set("#summary-protein-note",target?protein.toLocaleString("fr-FR",{maximumFractionDigits:1})+" g sur "+Math.round(target)+" g":"Renseigne ton poids pour obtenir un repère.");
+ document.querySelectorAll("[data-water-step]").forEach(b=>b.disabled=!waterGoal||(Number(b.dataset.waterStep)<0&&glasses===0));
+ const shakerCount=foods.filter(x=>x.name==="Shaker de protéines").length;document.querySelectorAll("[data-shaker-step]").forEach(b=>b.disabled=Number(b.dataset.shakerStep)<0&&shakerCount===0);
  const start=new Date(now);start.setDate(now.getDate()-6);const prevStart=new Date(now);prevStart.setDate(now.getDate()-13);const prevEnd=new Date(now);prevEnd.setDate(now.getDate()-7);
  const inRange=(d,x,y)=>d>=x.toISOString().slice(0,10)&&d<=y.toISOString().slice(0,10);
  const allActivities=m.activities||[],weekA=allActivities.filter(x=>inRange(x.date,start,now)),prevA=allActivities.filter(x=>inRange(x.date,prevStart,prevEnd)),weekS=(store.history||[]).filter(x=>inRange(x.date,start,now)),prevS=(store.history||[]).filter(x=>inRange(x.date,prevStart,prevEnd));
