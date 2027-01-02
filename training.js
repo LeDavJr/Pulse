@@ -419,7 +419,7 @@ function render(){
    e.preventDefault();const fd=new FormData(f);
    const logged=session.exercises.map((ex,j)=>{
     const saved=data.inProgress?.sessionIndex===index?data.inProgress.exercises?.[ex.name]:null;
-    const sets=saved?.sets||Array.from({length:Number(ex.sets)||3},(_,k)=>({weight:Number(fd.get("w-"+j+"-"+k))||0,reps:Number(fd.get("r-"+j+"-"+k))||0,warmup:fd.get("warm-"+j+"-"+k)==="on",rir:fd.get("rir-"+j+"-"+k)===""?null:Number(fd.get("rir-"+j+"-"+k))}));
+    const sets=Array.from({length:Number(ex.sets)||3},(_,k)=>({weight:Number(fd.get("w-"+j+"-"+k))||0,reps:Number(fd.get("r-"+j+"-"+k))||0,warmup:fd.get("warm-"+j+"-"+k)==="on",rir:fd.get("rir-"+j+"-"+k)===""?null:Number(fd.get("rir-"+j+"-"+k))}));
     return {name:ex.name,sets};
    });
    data.history.push({date:data.inProgress?.sessionIndex===index?data.inProgress.date:localDate(),session:session.day+" · "+session.name,exercises:logged});
