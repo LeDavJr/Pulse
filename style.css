@@ -297,3 +297,10 @@
 .planner-day-chevron::before{content:"";width:7px;height:7px;border-right:1.6px solid #aeb9aa;border-bottom:1.6px solid #aeb9aa;transform:translateY(-2px) rotate(45deg);transition:transform .22s ease,border-color .22s ease}
 .planner-day[open] .planner-day-chevron::before{transform:translateY(2px) rotate(225deg);border-color:var(--green)}
 .planner-day[open] .planner-day-chevron{background:transparent}
+
+
+/* Correctif : seule la pointe tourne, pas son conteneur */
+.planner-day-chevron{transform:none!important}
+.planner-day[open] .planner-day-chevron{transform:none!important}
+.planner-day-chevron::before{transform:translateY(-2px) rotate(45deg)}
+.planner-day[open] .planner-day-chevron::before{transform:translateY(2px) rotate(225deg)}
