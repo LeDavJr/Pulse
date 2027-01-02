@@ -668,3 +668,10 @@
 .settings-signout{margin-top:24px;width:100%;border:0;border-radius:9px;padding:13px 16px;background:#392522;color:#ffb1a8;font-weight:800;cursor:pointer;text-align:center}
 .settings-signout:hover{background:#49302c}
 @media(max-width:650px){.settings-layout{grid-template-columns:1fr}.settings-card{padding:18px}}
+
+.settings-subscription-status{margin:22px 0 14px;font-weight:700;font-size:14px}
+.settings-billing-button,.settings-manage-button{width:100%;margin-top:8px}
+.settings-manage-button{border:1px solid #53634f;border-radius:9px;padding:13px 16px;background:#202a20;color:#e8f0e5;font-weight:800;cursor:pointer}
+.settings-manage-button:hover{background:#29382a}
+.settings-billing-message{min-height:18px;margin:12px 0 0;color:#ffb1a8;font-size:13px}
+.settings-manage-button[hidden],.settings-billing-button[hidden]{display:none}
