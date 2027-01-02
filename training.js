@@ -173,7 +173,7 @@ function historyFor(data,name){
 }
 function suggestion(data,name,repsRange){
  const last=historyFor(data,name)[0];if(!last)return {weight:"",reps:parseInt(repsRange,10)||8,text:"Première séance : choisis une charge maîtrisable et garde 2 à 3 répétitions en réserve."};
- const max=Number((String(repsRange).match(/(\\d+)\\s*$/)||[])[1])||10;
+ const max=Number((String(repsRange).match(/(\d+)\s*$/)||[])[1])||10;
  const complete=last.sets.length>0&&last.sets.every(x=>Number(x.reps)>=max);
  const best=Math.max(...last.sets.map(x=>Number(x.weight)||0));
  const next=complete&&best>0?Math.round((best+Math.max(.5,best*.025))*2)/2:best;
