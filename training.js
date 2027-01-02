@@ -446,7 +446,7 @@ function render(){
    const section=button.parentElement.querySelector(".workout-track-exercise"),j=Number(button.dataset.exerciseSave),ex=session.exercises[j];
    const sets=Array.from(section.querySelectorAll(".workout-set-row")).map(row=>({weight:Number(row.querySelector('input[name^="w-"]').value)||0,reps:Number(row.querySelector('input[name^="r-"]').value)||0,warmup:!!row.querySelector('input[name^="warm-"]')?.checked,rir:row.querySelector('select[name^="rir-"]')?.value===""?null:Number(row.querySelector('select[name^="rir-"]')?.value)}));
    const draft=sessionDraft(data,index)||{sessionIndex:index,date:localDate(),startedAt:new Date().toISOString(),exercises:{}};
-   draft.exercises=draft.exercises||{};draft.exercises[ex.name]={sets,savedAt:new Date().toISOString()};
+   draft.exercises=draft.exercises||{};if(sets.some(set=>set.weight>0||set.reps>0||set.warmup||set.rir!==null))draft.exercises[ex.name]={sets,savedAt:new Date().toISOString()};else delete draft.exercises[ex.name];
    draft.updatedAt=new Date().toISOString();data.inProgressBySession[index]=draft;
    save(data);
    const live=workoutForm.querySelector(".workout-live-panel"),count=Object.keys(draft.exercises).filter(name=>session.exercises.some(item=>item.name===name)).length,total=session.exercises.length,pct=total?Math.round(count/total*100):0;
@@ -460,7 +460,8 @@ function render(){
    session.exercises.forEach((ex,j)=>{
     const rows=[...f.querySelectorAll(".workout-track-exercise[data-exercise-index=\""+j+"\"] .workout-set-row")];
     if(!rows.length)return;
-    draft.exercises[ex.name]={sets:rows.map(row=>({weight:Number(row.querySelector('input[name^="w-"]').value)||0,reps:Number(row.querySelector('input[name^="r-"]').value)||0,warmup:!!row.querySelector('input[name^="warm-"]')?.checked,rir:row.querySelector('select[name^="rir-"]')?.value===""?null:Number(row.querySelector('select[name^="rir-"]')?.value)})),savedAt:new Date().toISOString()};
+    const entered=rows.map(row=>({weight:Number(row.querySelector('input[name^="w-"]').value)||0,reps:Number(row.querySelector('input[name^="r-"]').value)||0,warmup:!!row.querySelector('input[name^="warm-"]')?.checked,rir:row.querySelector('select[name^="rir-"]')?.value===""?null:Number(row.querySelector('select[name^="rir-"]')?.value)}));
+     if(entered.some(set=>set.weight>0||set.reps>0||set.warmup||set.rir!==null))draft.exercises[ex.name]={sets:entered,savedAt:new Date().toISOString()};
    });
    draft.updatedAt=new Date().toISOString();data.inProgressBySession[index]=draft;save(data);
   });
