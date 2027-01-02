@@ -2,6 +2,7 @@
 "use strict";
 const KEY="pulse-workout-v1", $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const days=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
+const localDate=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const library={
  chest:[["Développé couché guidé ou barre","Pectoraux",3,"8–10","90 s"],["Développé incliné haltères","Haut des pectoraux",3,"8–12","90 s"],["Pec deck","Pectoraux",2,"12–15","60 s"],["Écartés poulie","Pectoraux",2,"12–15","60 s"],["Développé convergent machine","Pectoraux",3,"8–12","90 s"],["Développé incliné guidé","Haut des pectoraux",3,"8–12","90 s"],["Écartés haltères","Pectoraux",2,"10–15","60 s"],["Pompes lestées ou assistées","Pectoraux",2,"8–15","60 s"]],
  back:[["Tirage vertical poitrine","Dos",3,"8–12","90 s"],["Rowing assis poulie","Dos",3,"8–12","90 s"],["Rowing haltère un bras","Dos",2,"10–12 / côté","75 s"],["Pull-over poulie","Dos",2,"12–15","60 s"],["Tractions assistées","Dos",3,"6–10","120 s"],["Rowing poitrine appuyée","Dos",3,"8–12","90 s"],["Tirage horizontal prise neutre","Dos",3,"10–12","90 s"],["Rowing barre guidée","Dos",3,"8–12","90 s"],["Tirage bras tendus à la poulie","Dos",2,"12–15","60 s"]],
@@ -168,7 +169,7 @@ function save(data){const all=load();all[activeId()]=data;localStorage.setItem(K
 function historyFor(data,name){
  const entries=(data.history||[]).flatMap(h=>(h.exercises||[]).filter(x=>x.name===name).map(x=>({...x,date:h.date,session:h.session})));
  const draft=data.inProgress?.exercises?.[name];
- if(draft?.sets?.length)entries.push({...draft,date:data.inProgress.date||new Date().toISOString().slice(0,10),session:"Séance en cours"});
+ if(draft?.sets?.length)entries.push({...draft,date:data.inProgress.date||localDate(),session:"Séance en cours"});
  return entries.filter(x=>Array.isArray(x.sets)&&x.sets.length>0&&x.sets.every(s=>Number(s.weight)>0&&Number(s.reps)>0)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
 }
 function suggestion(data,name,repsRange){
@@ -280,7 +281,7 @@ function render(){
   f.querySelectorAll(".workout-save-exercise").forEach(button=>button.addEventListener("click",()=>{
    const section=button.closest(".workout-track-exercise"),j=Number(button.dataset.exerciseSave),ex=session.exercises[j];
    const sets=Array.from(section.querySelectorAll(".workout-set-row")).map(row=>({weight:Number(row.querySelector('input[name^="w-"]').value)||0,reps:Number(row.querySelector('input[name^="r-"]').value)||0}));
-   if(!data.inProgress||data.inProgress.sessionIndex!==index)data.inProgress={sessionIndex:index,date:new Date().toISOString().slice(0,10),exercises:{}};
+   if(!data.inProgress||data.inProgress.sessionIndex!==index)data.inProgress={sessionIndex:index,date:localDate(),exercises:{}};
    data.inProgress.exercises=data.inProgress.exercises||{};
    data.inProgress.exercises[ex.name]={sets};
    save(data);button.textContent="Exercice enregistré ✓";button.classList.add("is-saved");
@@ -293,7 +294,7 @@ function render(){
     const sets=saved?.sets||Array.from({length:Number(ex.sets)||3},(_,k)=>({weight:Number(fd.get("w-"+j+"-"+k))||0,reps:Number(fd.get("r-"+j+"-"+k))||0}));
     return {name:ex.name,sets};
    });
-   data.history.push({date:data.inProgress?.sessionIndex===index?data.inProgress.date:new Date().toISOString().slice(0,10),session:session.day+" · "+session.name,exercises:logged});
+   data.history.push({date:data.inProgress?.sessionIndex===index?data.inProgress.date:localDate(),session:session.day+" · "+session.name,exercises:logged});
    if(data.inProgress?.sessionIndex===index)delete data.inProgress;
    save(data);render();if(typeof window.toast==="function")window.toast("Séance complète enregistrée dans ton suivi.");
   });
