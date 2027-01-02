@@ -15,7 +15,7 @@ async function context(){
   const all=JSON.parse(localStorage.getItem("pulse-workout-v1")||"{}");
   const m=(app.members||[]).find(x=>x.id===app.activeId);if(!m)return null;
   const w=all[m.id]||{};
-  const history=(Array.isArray(w.history)?w.history:[]).map(h=>({date:h.date,session:h.session,exercises:(Array.isArray(h.exercises)?h.exercises:[]).map(ex=>({name:ex.name,muscle:ex.muscle||null,sets:(Array.isArray(ex.sets)?ex.sets:[]).map(set=>({weight:Number(set.weight)||0,reps:Number(set.reps)||0}))}))}));
+  const history=(Array.isArray(w.history)?w.history:[]).map(h=>({date:h.date,session:h.session,exercises:(Array.isArray(h.exercises)?h.exercises:[]).map(ex=>({name:ex.name,muscle:ex.muscle||null,sets:(Array.isArray(ex.sets)?ex.sets:[]).map(set=>({weight:Number(set.weight)||0,reps:Number(set.reps)||0,warmup:!!set.warmup,rir:set.rir===null||set.rir===undefined?null:Number(set.rir)}))}))}));
   const sessions=(Array.isArray(w.sessions)?w.sessions:[]).map(s=>({day:s.day,name:s.name,exercises:(Array.isArray(s.exercises)?s.exercises:[]).map(ex=>({name:ex.name,muscle:ex.muscle,group:ex.group,sets:ex.sets,reps:ex.reps,rest:ex.rest}))}));
   const today=new Date();const date=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
   const foods=(Array.isArray(m.foods)?m.foods:[]).filter(x=>x.date>=date.slice(0,7)+"-01").map(x=>({date:x.date,meal:x.meal,name:x.name,portion:x.portion,calories:x.calories,protein:x.protein}));
