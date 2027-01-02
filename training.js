@@ -312,6 +312,36 @@ function exerciseGroup(ex){
  const match=muscleGroups.find(g=>g.test.test(source));
  return match?.key||"";
 }
+
+function performanceReview(data){
+ const today=new Date();today.setHours(23,59,59,999);const cutoff=new Date(today);cutoff.setDate(cutoff.getDate()-30);
+ const byName=new Map();
+ (data.history||[]).forEach(h=>{
+  const date=new Date(String(h.date||"")+"T12:00:00");if(Number.isNaN(date.getTime())||date<cutoff||date>today)return;
+  (h.exercises||[]).forEach(ex=>{
+   const valid=(ex.sets||[]).filter(s=>Number(s.weight)>0&&Number(s.reps)>0);
+   if(!valid.length)return;
+   const best=Math.max(...valid.map(s=>Number(s.weight)*(1+Number(s.reps)/30)));
+   const list=byName.get(ex.name)||[];list.push({date:h.date,best,sets:valid.length});byName.set(ex.name,list);
+  });
+ });
+ const items=[];
+ for(const [name,entries] of byName){
+  entries.sort((a,b)=>a.date.localeCompare(b.date));
+  if(entries.length<3)continue;
+  const first=entries[0],last=entries[entries.length-1],span=(new Date(last.date+"T12:00:00")-new Date(first.date+"T12:00:00"))/86400000;
+  if(span<14)continue;
+  const change=first.best>0?(last.best-first.best)/first.best*100:0;
+  if(change<=2)items.push({name,change,entries:entries.length,span,status:change< -2?"down":"flat"});
+ }
+ items.sort((a,b)=>a.change-b.change);
+ const recent=(data.history||[]).filter(h=>{const d=new Date(String(h.date||"")+"T12:00:00");const w=new Date(today);w.setDate(w.getDate()-7);return !Number.isNaN(d.getTime())&&d>=w&&d<=today;});
+ const recentGroups=new Set(recent.flatMap(h=>(h.exercises||[]).map(ex=>exerciseGroup(ex)).filter(Boolean)));
+ const note=recent.length?recent.length+" séance(s) enregistrée(s) cette semaine, avec "+recentGroups.size+" groupe(s) musculaire(s) travaillé(s).":"Aucune séance complète enregistrée cette semaine pour le moment.";
+ const flags=items.slice(0,4).map(x=>'<article class="muscle-performance-item"><div><strong>'+esc(x.name)+'</strong><span>'+x.entries+' séances · '+Math.round(x.span)+' jours</span></div><b class="'+(x.status==="down"?"negative":"neutral")+'">'+(x.change>0?"+":"")+x.change.toFixed(1)+' %</b><p>'+(x.status==="down"?"Performance estimée en baisse : vérifie la récupération, la technique et les conditions de mesure.":"Progression peu marquée sur les séances enregistrées : consolide la technique et les répétitions avant de modifier la charge.")+'</p></article>').join("");
+ return '<section class="muscle-performance-panel"><div class="muscle-performance-head"><div><b>Revue hebdomadaire</b><p>'+note+'</p></div><span>7 jours</span></div><div class="muscle-performance-body"><b>Exercices à surveiller</b>'+(flags||'<p class="muted">Pas encore assez de séances comparables pour signaler une stagnation. Il faut au moins 3 enregistrements sur 14 jours.</p>')+'</div><small class="muscle-performance-foot">Comparaison indicative du meilleur 1RM estimé (charge × 1 + répétitions / 30), uniquement sur les séries avec charge et répétitions renseignées. Ce n’est pas une mesure médicale ni une preuve de stagnation musculaire. Aucun changement de programme n’est appliqué automatiquement.</small></section>';
+}
+
 function muscleAnalysis(data){
  const now=new Date();now.setHours(23,59,59,999);
  const logs=(data.history||[]).flatMap(h=>(h.exercises||[]).map(ex=>({date:h.date,session:h.session,ex}))).filter(x=>x.date&&Array.isArray(x.ex.sets));
@@ -325,7 +355,7 @@ function muscleAnalysis(data){
  const active=muscleGroups.filter(g=>p30.result[g.key].sets>0).length;
  const review=active===0?"Enregistre quelques séances pour démarrer ton analyse musculaire.":muscleGroups.filter(g=>p30.result[g.key].sets===0).map(g=>g.label);
  const reviewText=active===0?review:(review.length?"Aucun travail enregistré sur 30 jours pour : "+review.join(", ")+". Vérifie si cela correspond à ton programme.":"Tous les groupes suivis ont au moins une série enregistrée sur les 30 derniers jours.");
- return '<section class="panel muscle-analysis-panel"><div class="eyebrow">PULSE · ANALYSE MUSCULAIRE</div><h3>Évolution de ton entraînement</h3><p class="muted">Analyse basée uniquement sur les séances que tu as enregistrées. Le volume mesure les séries, pas directement la croissance musculaire.</p><div class="muscle-analysis-periods"><article><strong>'+p30.days+'</strong><span>exercices · 30 jours</span></article><article><strong>'+p60.days+'</strong><span>exercices · 60 jours</span></article><article><strong>'+p90.days+'</strong><span>exercices · 90 jours</span></article></div><div class="muscle-analysis-list">'+rows+'</div><div class="muscle-analysis-review"><b>Bilan automatique</b><p>'+reviewText+'</p><small>Les groupes sont classés à partir du nom et de la zone musculaire des exercices. Les séries sans charge restent comptées dans le volume.</small></div></section>';
+ return '<section class="panel muscle-analysis-panel"><div class="eyebrow">PULSE · ANALYSE MUSCULAIRE</div><h3>Évolution de ton entraînement</h3><p class="muted">Analyse basée uniquement sur les séances que tu as enregistrées. Le volume mesure les séries, pas directement la croissance musculaire.</p><div class="muscle-analysis-periods"><article><strong>'+p30.days+'</strong><span>exercices · 30 jours</span></article><article><strong>'+p60.days+'</strong><span>exercices · 60 jours</span></article><article><strong>'+p90.days+'</strong><span>exercices · 90 jours</span></article></div><div class="muscle-analysis-list">'+rows+'</div><div class="muscle-analysis-review"><b>Bilan automatique</b><p>'+reviewText+'</p><small>Les groupes sont classés à partir du nom et de la zone musculaire des exercices. Les séries sans charge restent comptées dans le volume.</small></div>'+performanceReview(data)+'</section>';
 }
 
 function render(){
