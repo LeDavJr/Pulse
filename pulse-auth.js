@@ -13,8 +13,15 @@
  const status=$("#pulse-subscription-status"),upgrade=$("#pulse-upgrade"),manage=$("#pulse-manage-billing");
  if(!user||!ready)return false;
  status.textContent="Vérification de ton abonnement…";
- const table=$("#pulse-pricing-table");
- if(table){table.setAttribute("client-reference-id",user.id);if(user.email)table.setAttribute("customer-email",user.email)}
+ const host=$("#pulse-pricing-table-host");
+ if(host&&!host.querySelector("stripe-pricing-table")){
+  const table=document.createElement("stripe-pricing-table");
+  table.setAttribute("pricing-table-id","prctbl_1UtX48AkkeqYWzUVDRGPGQAw");
+  table.setAttribute("publishable-key","pk_test_51Ut9K5AkkeqYWzUV5ZdYmYHzgb41mM0LgirtR2kXE3cks3BJSK3343GgOe6zYqDbITF2b3e2QeZlDJrErsNFB8t000EVMwB5yq");
+  table.setAttribute("client-reference-id",user.id);
+  if(user.email)table.setAttribute("customer-email",user.email);
+  host.appendChild(table);
+ }
  const billingEmail=$("#pulse-billing-email");if(billingEmail)billingEmail.textContent=user.email||"";
  const {data,error}=await client.from("pulse_subscriptions").select("status,stripe_customer_id").eq("user_id",user.id).maybeSingle();
  if(error){status.textContent="Impossible de vérifier l’abonnement pour le moment.";$("#pulse-billing-gate-message").textContent="La vérification de ton abonnement a échoué. Réessaie dans un instant.";return false}
