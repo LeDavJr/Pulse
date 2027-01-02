@@ -400,3 +400,18 @@
 .workout-history-delete{flex:0 0 auto;padding:7px 10px;border:1px solid rgba(220,125,110,.35);border-radius:8px;background:rgba(220,125,110,.07);color:#e9a398;font:600 10px inherit;cursor:pointer}
 .workout-history-delete:hover,.workout-history-delete:focus-visible{border-color:#d9877a;background:rgba(220,125,110,.14);outline:none}
 @media(max-width:480px){.workout-history-item{align-items:flex-start}.workout-history-delete{padding:7px 8px}}
+
+
+/* Détail des séances terminées dans l'historique */
+.workout-history-entry{padding:12px 0;border-bottom:1px solid var(--border)}.workout-history-entry:last-child{border-bottom:0}
+.workout-history-entry .workout-history-item{padding:0;border:0}
+.workout-history-detail{margin-top:10px;padding:0 10px;border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,.018)}
+.workout-history-detail>summary{padding:10px 0;color:var(--green);font-size:11px;font-weight:700;cursor:pointer;list-style:none}
+.workout-history-detail>summary::-webkit-details-marker{display:none}.workout-history-detail>summary:after{content:"＋";float:right;color:var(--muted)}.workout-history-detail[open]>summary:after{content:"−"}
+.workout-history-exercises{display:grid;gap:12px;padding:0 0 12px}
+.workout-history-exercise{padding:10px;border:1px solid var(--border);border-radius:9px;background:rgba(255,255,255,.02)}
+.workout-history-exercise>b{display:block;margin-bottom:9px;font-size:12px}
+.workout-history-set-head,.workout-history-set{display:grid;grid-template-columns:48px 1fr 1fr;gap:8px;align-items:center;padding:7px 8px;font-size:10px}
+.workout-history-set-head{color:var(--muted);border-bottom:1px solid var(--border)}
+.workout-history-set{font-variant-numeric:tabular-nums}.workout-history-set:nth-child(odd){background:rgba(255,255,255,.025);border-radius:6px}
+.workout-history-set strong{font-size:11px}
