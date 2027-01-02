@@ -179,7 +179,7 @@ function historyFor(data,name){
  const entries=(data.history||[]).flatMap(h=>(h.exercises||[]).filter(x=>x.name===name).map(x=>({...x,date:h.date,session:h.session})));
  const draft=Object.values(data.inProgressBySession||{}).map(x=>x.exercises?.[name]).find(Boolean)||data.inProgress?.exercises?.[name];
  if(draft?.sets?.length)entries.push({...draft,date:draft.date||localDate(),session:"Séance en cours"});
- return entries.map(x=>({...x,sets:x.sets.filter(s=>!s.warmup)})).filter(x=>Array.isArray(x.sets)&&x.sets.length>0&&x.sets.every(s=>Number(s.weight)>0&&Number(s.reps)>0)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ return entries.map(x=>({...x,sets:x.sets.filter(s=>s.done!==false&&!s.warmup)})).filter(x=>Array.isArray(x.sets)&&x.sets.length>0&&x.sets.every(s=>Number(s.weight)>0&&Number(s.reps)>0)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
 }
 function suggestion(data,name,repsRange){
  const last=historyFor(data,name)[0];if(!last)return {weight:"",reps:parseInt(repsRange,10)||8,text:"Première séance : choisis une charge maîtrisable et garde 2 à 3 répétitions en réserve."};
@@ -348,9 +348,9 @@ function muscleAnalysis(data){
  const logs=(data.history||[]).flatMap(h=>(h.exercises||[]).map(ex=>({date:h.date,session:h.session,ex}))).filter(x=>x.date&&Array.isArray(x.ex.sets));
  const daysAgo=n=>{const d=new Date(now);d.setDate(d.getDate()-n);return d};
  const within=(x,n)=>{const d=new Date(String(x.date)+"T12:00:00");return !Number.isNaN(d.getTime())&&d>=daysAgo(n)&&d<=now};
- const totals=n=>{const selected=logs.filter(x=>within(x,n));const result={};for(const g of muscleGroups){const rows=selected.filter(x=>exerciseGroup(x.ex)===g.key);result[g.key]={sets:rows.reduce((sum,x)=>sum+x.ex.sets.filter(set=>!set.warmup).length,0),sessions:new Set(rows.map(x=>x.date+"|"+x.session)).size,weighted:rows.reduce((sum,x)=>sum+x.ex.sets.reduce((s,set)=>s+(!set.warmup&&Number(set.weight)>0&&Number(set.reps)>0?Number(set.weight)*Number(set.reps):0),0),0)};}return {result,days:selected.length};};
+ const totals=n=>{const selected=logs.filter(x=>within(x,n));const result={};for(const g of muscleGroups){const rows=selected.filter(x=>exerciseGroup(x.ex)===g.key);result[g.key]={sets:rows.reduce((sum,x)=>sum+x.ex.sets.filter(set=>set.done!==false&&!set.warmup).length,0),sessions:new Set(rows.map(x=>x.date+"|"+x.session)).size,weighted:rows.reduce((sum,x)=>sum+x.ex.sets.reduce((s,set)=>s+(set.done!==false&&!set.warmup&&Number(set.weight)>0&&Number(set.reps)>0?Number(set.weight)*Number(set.reps):0),0),0)};}return {result,days:selected.length};};
  const p30=totals(30),p60=totals(60),p90=totals(90),prior=logs.filter(x=>{const d=new Date(String(x.date)+"T12:00:00");return d>=daysAgo(60)&&d<daysAgo(30)});
- const priorSets={};for(const g of muscleGroups)priorSets[g.key]=prior.filter(x=>exerciseGroup(x.ex)===g.key).reduce((s,x)=>s+x.ex.sets.filter(set=>!set.warmup).length,0);
+ const priorSets={};for(const g of muscleGroups)priorSets[g.key]=prior.filter(x=>exerciseGroup(x.ex)===g.key).reduce((s,x)=>s+x.ex.sets.filter(set=>set.done!==false&&!set.warmup).length,0);
  const total30=Object.values(p30.result).reduce((s,x)=>s+x.sets,0);
  const rows=muscleGroups.map(g=>{const v=p30.result[g.key],old=priorSets[g.key],delta=old?Math.round((v.sets-old)/old*100):null;return '<article class="muscle-analysis-row"><div class="muscle-analysis-row-head"><strong>'+g.label+'</strong><span>'+v.sets+' séries · '+v.sessions+' séances</span></div><div class="muscle-analysis-track"><i style="width:'+Math.min(100,total30?Math.round(v.sets/Math.max(1,...muscleGroups.map(x=>p30.result[x.key].sets))*100):0)+'%"></i></div><small>'+(delta===null?(v.sets?'Pas de comparaison sur la période précédente':'Aucune série enregistrée sur 30 jours'):((delta>0?"+":"")+delta+" % de séries vs les 30 jours précédents"))+'</small></article>'}).join("");
  const active=muscleGroups.filter(g=>p30.result[g.key].sets>0).length;
@@ -371,7 +371,7 @@ function startRestTimer(button){
 }
 
 function personalRecordsPanel(data){
- const rows=(data.history||[]).flatMap(h=>(h.exercises||[]).map(ex=>({date:h.date,name:ex.name,sets:(ex.sets||[]).filter(s=>!s.warmup&&Number(s.weight)>0&&Number(s.reps)>0)}))).filter(x=>x.sets.length);
+ const rows=(data.history||[]).flatMap(h=>(h.exercises||[]).map(ex=>({date:h.date,name:ex.name,sets:(ex.sets||[]).filter(s=>s.done!==false&&!s.warmup&&Number(s.weight)>0&&Number(s.reps)>0)}))).filter(x=>x.sets.length);
  const grouped=new Map();
  for(const row of rows){const g=grouped.get(row.name)||[];g.push(row);grouped.set(row.name,g);}
  const goals=data.recordGoals||{};const records=[...grouped.entries()].map(([name,logs])=>{
