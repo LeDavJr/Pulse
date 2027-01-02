@@ -653,3 +653,18 @@
 .account-menu-signout:hover{background:#303b31}
 .account-menu-signout span{font-size:17px}
 @media(max-width:650px){.account-menu{top:calc(100% + 9px)}}
+
+/* Dedicated account settings page */
+.settings-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;max-width:900px}
+.settings-card{padding:22px}
+.settings-card-heading{display:flex;align-items:flex-start;gap:14px}
+.settings-card-heading h3{margin:2px 0 5px}
+.settings-card-heading p{margin:0;line-height:1.5}
+.settings-icon{width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:#293b27;color:var(--green);display:grid;place-items:center;font-size:21px}
+.settings-email-label{font-size:10px;font-weight:800;letter-spacing:1.3px;color:var(--muted);margin:25px 0 8px}
+.settings-email-value{font-size:14px;overflow-wrap:anywhere}
+.settings-danger-card{border-color:#49312e}
+.settings-danger-card .settings-icon{background:#392522;color:#ffb1a8}
+.settings-signout{margin-top:24px;width:100%;border:0;border-radius:9px;padding:13px 16px;background:#392522;color:#ffb1a8;font-weight:800;cursor:pointer;text-align:center}
+.settings-signout:hover{background:#49302c}
+@media(max-width:650px){.settings-layout{grid-template-columns:1fr}.settings-card{padding:18px}}
