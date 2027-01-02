@@ -461,7 +461,7 @@ function render(){
    draft.exercises=draft.exercises||{};if(sets.some(set=>set.weight>0||set.reps>0||set.done||set.warmup||set.rir!==null))draft.exercises[ex.name]={sets,savedAt:new Date().toISOString()};else delete draft.exercises[ex.name];
    draft.updatedAt=new Date().toISOString();data.inProgressBySession[index]=draft;
    save(data);
-   const live=workoutForm.querySelector(".workout-live-panel"),count=Object.keys(draft.exercises).filter(name=>session.exercises.some(item=>item.name===name)).length,total=session.exercises.length,pct=total?Math.round(count/total*100):0;
+   const live=f.querySelector(".workout-live-panel"),count=Object.keys(draft.exercises).filter(name=>session.exercises.some(item=>item.name===name)).length,total=session.exercises.length,pct=total?Math.round(count/total*100):0;
    if(live){live.querySelector("[data-live-count]").textContent=count+" / "+total;live.querySelector("[data-live-bar]").style.width=pct+"%";live.querySelector(".eyebrow").textContent="SÉANCE EN COURS";live.querySelector(".workout-live-top strong").textContent="Ta séance est sauvegardée";live.querySelector("[data-live-hint]").textContent="Tu peux reprendre cette séance : tes exercices enregistrés sont conservés.";}
    button.textContent="Exercice enregistré ✓";button.classList.add("is-saved");
    if(typeof window.toast==="function")window.toast(ex.name+" enregistré.");
