@@ -317,7 +317,10 @@
           const factor=profile?.target&&base>0?requestedFactor:1;
           const preparedServings=r?number(r.servings)*factor:0;
           if(r)(r.ingredients||[]).forEach(ing=>{
-            const grams=ingredientDisplayGrams(ing,factor),name=String(ing.name||"Ingrédient").trim(),key=name.toLocaleLowerCase("fr").normalize("NFD").replace(/[\\u0300-\\u036f]/g,""),isEgg=/œuf|oeuf/i.test(name);
+            // Aggregate raw quantities first; round eggs only once after all planned meals are combined.
+            const grams=number(ing.grams)*factor,name=String(ing.name||"Ingrédient").trim();
+            const key=name.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("fr").replace(/[’']/g,"'").replace(/\\s+/g," ").trim();
+            const isEgg=/œuf|oeuf/i.test(name);
             if(grams>0){if(!shopping[key])shopping[key]={name,grams:0,isEgg};shopping[key].grams+=grams;}
           });
           const nutrition=r?adjustedRecipeNutrition(r,factor):null;
@@ -326,7 +329,7 @@
     }).join("");
     const list=Object.values(shopping).sort((a,b)=>a.name.localeCompare(b.name,"fr"));
     host.innerHTML=(profile?.target?'<div class="panel planner-calorie-card"><div class="eyebrow">BESOINS DU PROFIL ACTIF</div><strong>'+fmt(profile.target)+' kcal / jour</strong><p class="muted">Maintien estimé : '+fmt(profile.maintenance)+' kcal/jour · poids utilisé : '+fmt(profile.weight)+' kg. Portions calculées pour '+safe(profile.member.firstName||"ce profil")+'.</p><p class="disclaimer">Répartition indicative : petit-déjeuner 25 %, déjeuner 35 %, dîner 30 %, collation 10 %. Les quantités sont ajustées à partir des calories estimées des recettes, pas une prescription nutritionnelle.</p></div>':'<div class="panel planner-calorie-card"><strong>Personnalisation calorique indisponible</strong><p class="muted">'+safe(profile?.reason||"Profil introuvable.")+'</p></div>')+dayHtml+
-      '<section class="panel planner-shopping"><div class="eyebrow">LISTE DE COURSES · 7 JOURS</div><h3>Quantités pour '+safe(profile?.member?.firstName||"le profil actif")+'</h3>'+(list.length?list.map(x=>'<div class="recipe-ingredient"><span>'+safe(x.name)+'</span><b>'+(x.isEgg?fmt(x.grams/50)+(Math.abs(x.grams/50-1)<0.001?" œuf":" œufs"):fmt(x.grams)+' g')+'</b></div>').join(""):'<p class="muted">Aucun ingrédient disponible dans les recettes prévues.</p>')+'</section>';
+      '<section class="panel planner-shopping"><div class="eyebrow">LISTE DE COURSES · 7 JOURS</div><h3>Quantités pour '+safe(profile?.member?.firstName||"le profil actif")+'</h3>'+(list.length?list.map(x=>'<div class="recipe-ingredient"><span>'+safe(x.name)+'</span><b>'+(x.isEgg?fmt(Math.ceil(x.grams/50))+(Math.ceil(x.grams/50)===1?" œuf":" œufs"):fmt(x.grams)+' g')+'</b></div>').join(""):'<p class="muted">Aucun ingrédient disponible dans les recettes prévues.</p>')+'</section>';
   }
   function updatePlanChoice(date,meal,id){const p=currentPlan();if(!p)return;const d=p.days.find(x=>x.date===date),s=d?.slots.find(x=>x.meal===meal);if(s){const chosen=recipes.find(x=>x.id===id);if(chosen&&!recipeMatchesExclusions(chosen,readFoodPreferences())){notify("Cette recette contient un aliment exclu de tes préférences.");renderPlan(p);return;}s.recipeId=id||null;savePlan(p);notify("Repas mis à jour.");}}
   $("#open-meal-planner").addEventListener("click",showPlannerModal);$("#edit-meal-plan").addEventListener("click",showPlannerModal);$("#planner-generate-again").addEventListener("click",showPlannerModal);
