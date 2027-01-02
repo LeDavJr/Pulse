@@ -440,3 +440,15 @@
 .workout-exercise-entry[hidden]{display:none}
 .workout-exercise-entry .workout-track-exercise{margin:0}
 .workout-exercise-entry .workout-save-exercise{margin-top:12px}
+
+
+/* Suivi de séance en cours */
+.workout-live-panel{margin:14px 0 18px;padding:15px 16px;border:1px solid var(--line);border-radius:14px;background:rgba(95,170,75,.055)}
+.workout-live-top,.workout-live-progress-copy{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.workout-live-top strong{display:block;margin-top:3px}
+.workout-live-clock{font-variant-numeric:tabular-nums;font-weight:750;font-size:1.2rem;letter-spacing:.04em}
+.workout-live-progress{margin-top:14px}
+.workout-live-progress-copy{font-size:.84rem;margin-bottom:7px}
+.workout-live-track{height:8px;overflow:hidden;border-radius:20px;background:var(--line)}
+.workout-live-track i{display:block;height:100%;border-radius:inherit;background:var(--green);transition:width .2s ease}
+.workout-live-panel>p{font-size:.8rem;margin:10px 0 0}
