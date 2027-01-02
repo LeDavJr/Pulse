@@ -304,3 +304,5 @@
 .planner-day[open] .planner-day-chevron{transform:none!important}
 .planner-day-chevron::before{transform:translateY(-2px) rotate(45deg)}
 .planner-day[open] .planner-day-chevron::before{transform:translateY(2px) rotate(225deg)}
+
+.protein-panel{margin-top:22px}.protein-symbol{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:#302a1b;font-size:24px}.protein-total strong{color:#a7e66b}.protein-progress-track{background:#2c3829}.protein-progress-fill{background:linear-gradient(90deg,#79b94e,#b4e879)}
