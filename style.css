@@ -692,8 +692,8 @@ body.billing-required .shell{display:none!important}
 .pulse-billing-price{display:flex;align-items:baseline;gap:10px;margin:25px 0}
 .pulse-billing-price strong{font:800 34px var(--display);color:var(--green)}
 .pulse-billing-price span{font-size:13px;color:var(--muted)}
-.pulse-billing-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
-.pulse-billing-option{min-width:0;padding:20px;background:#111812;border:1px solid #354236;border-radius:15px}
+.pulse-billing-options{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:20px}
+.pulse-billing-option{min-width:0;padding:20px;background:#111812;border:1px solid #354236;border-radius:15px}.pulse-billing-single-option{max-width:560px;margin-top:20px}
 .pulse-billing-option h2{font:800 17px var(--display);margin:0 0 8px}
 .pulse-billing-option p{min-height:62px;color:var(--muted);font-size:13px;line-height:1.6}
 .pulse-billing-option .button{width:100%;margin-top:12px}
@@ -701,4 +701,4 @@ body.billing-required .shell{display:none!important}
 .pulse-billing-gate-message{min-height:20px;color:#ffb1a8;font-size:13px}
 .pulse-billing-refresh{border:0;background:transparent;color:var(--green);font-weight:800;cursor:pointer;padding:8px 0}
 .pulse-billing-footnote{font-size:11px;color:var(--muted);line-height:1.6;margin-top:22px}
-@media(max-width:720px){.pulse-billing-options{grid-template-columns:1fr}.pulse-billing-option p{min-height:0}.pulse-billing-card{padding:22px 17px}.pulse-billing-gate{padding:12px}}
+@media(max-width:720px){.pulse-billing-option p{min-height:0}.pulse-billing-card{padding:22px 17px}.pulse-billing-gate{padding:12px}}
