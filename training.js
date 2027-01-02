@@ -121,7 +121,7 @@ async function openExerciseHelp(name,muscle){
 function templates(n){
  if(n===1)return [["Full body",["chest","back","legs","shoulder","biceps","triceps","core"]]];
  if(n===2)return [["Full body A",["chest","back","legs","shoulder","triceps","core"]],["Full body B",["legs","back","chest","biceps","shoulder","core"]]];
- if(n===3)return [["Full body A",["legs","chest","back","shoulder","triceps","core"]],["Full body B",["legs","back","chest","biceps","shoulder","core"]],["Full body C",["legs","chest","back","biceps","triceps","core"]]];
+ if(n===3)return [["Push · Poussée",["chest","shoulder","triceps"]],["Pull · Tirage",["back","biceps","core"]],["Legs · Jambes",["legs","core"]]];
  if(n===4)return [["Haut du corps A",["chest","back","shoulder","triceps","biceps"]],["Bas du corps A",["legs","core"]],["Haut du corps B",["back","chest","shoulder","biceps","triceps"]],["Bas du corps B",["legs","core"]]];
  if(n===5)return [["Pectoraux / épaules / triceps",["chest","shoulder","triceps"]],["Dos / biceps",["back","biceps","core"]],["Jambes",["legs","core"]],["Haut du corps",["chest","back","shoulder","biceps","triceps"]],["Bas du corps",["legs","core"]]];
  return [["Pectoraux / épaules / triceps",["chest","shoulder","triceps"]],["Dos / biceps",["back","biceps","core"]],["Jambes",["legs","core"]],["Pectoraux / épaules / triceps",["chest","shoulder","triceps"]],["Dos / biceps",["back","biceps","core"]],["Jambes",["legs","core"]]];
