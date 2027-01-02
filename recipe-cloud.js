@@ -64,12 +64,12 @@
   }
   function ingredientDisplayGrams(i, factor=1) {
     const grams = number(i.grams) * factor;
-    const isEgg = /œuf|oeuf/i.test(String(i.name || ""));
+    const isEgg = /^(?:œufs?|oeufs?)\b/i.test(String(i.name || "").trim());
     return isEgg && grams > 0 ? Math.ceil(grams / 50) * 50 : grams;
   }
   function ingredientAmount(i, factor=1) {
     const grams = number(i.grams) * factor;
-    const isEgg = /œuf|oeuf/i.test(String(i.name || ""));
+    const isEgg = /^(?:œufs?|oeufs?)\b/i.test(String(i.name || "").trim());
     if (isEgg && grams > 0) {
       const count = Math.ceil(grams / 50);
       return count + (count === 1 ? " œuf" : " œufs");
@@ -320,7 +320,7 @@
             // Aggregate raw quantities first; round eggs only once after all planned meals are combined.
             const grams=number(ing.grams)*factor,name=String(ing.name||"Ingrédient").trim();
             const key=name.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("fr").replace(/[’']/g,"'").replace(/\\s+/g," ").trim();
-            const isEgg=/œuf|oeuf/i.test(name);
+            const isEgg=/^(?:œufs?|oeufs?)\b/i.test(name);
             if(grams>0){if(!shopping[key])shopping[key]={name,grams:0,isEgg};shopping[key].grams+=grams;}
           });
           const nutrition=r?adjustedRecipeNutrition(r,factor):null;
