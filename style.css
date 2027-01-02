@@ -204,3 +204,48 @@
 .coach-form{border-top:1px solid var(--line,#334034);padding-top:15px;display:grid;gap:12px}.coach-kind-label{display:flex;align-items:center;gap:12px;font-size:13px}.coach-kind-label select{max-width:240px}.coach-consent{display:flex;align-items:flex-start;gap:9px;font-size:12px;color:var(--muted);line-height:1.45}.coach-consent input{margin-top:3px}.coach-compose{display:flex;gap:10px;align-items:flex-end}.coach-compose textarea{flex:1;min-width:0;resize:vertical;min-height:54px;border-radius:12px;padding:12px;background:var(--surface-2,#202820);color:inherit;border:1px solid var(--line,#334034);font:inherit}.coach-form .muted{font-size:11px}.coach-form button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:850px){.coach-layout{grid-template-columns:1fr}.coach-side{position:static}.coach-chat-panel{min-height:560px}.coach-messages{max-height:450px}}
 @media(max-width:520px){.coach-chat-head{align-items:flex-start;flex-direction:column}.coach-compose{align-items:stretch;flex-direction:column}.coach-compose .button{width:100%}.coach-kind-label{align-items:flex-start;flex-direction:column}}
+
+
+/* Refonte visuelle du planning repas — PULSE */
+#planning>.section-heading{align-items:center;margin:8px 0 22px;padding:26px 28px;border:1px solid #344533;border-radius:20px;background:radial-gradient(circle at 88% 20%,rgba(183,243,107,.16),transparent 30%),linear-gradient(125deg,#1d2b1e,#141c16 68%);position:relative;overflow:hidden}
+#planning>.section-heading:after{content:"";position:absolute;width:170px;height:170px;border:1px solid rgba(183,243,107,.16);border-radius:50%;right:8%;top:-90px;box-shadow:0 0 0 22px rgba(183,243,107,.035),0 0 0 45px rgba(183,243,107,.025);pointer-events:none}
+#planning>.section-heading h2{font-size:clamp(25px,3vw,34px);letter-spacing:-.8px;margin:8px 0}
+#planning>.section-heading p{max-width:570px;line-height:1.55;margin:0}
+#planning>.section-heading .button{position:relative;z-index:1;white-space:nowrap}
+#planning .planner-summary{padding:21px 24px;margin:0 0 18px;border-radius:16px;background:linear-gradient(110deg,#202c20,#171e18);border-color:#3a4938}
+#planning .planner-summary h3{font-size:19px;letter-spacing:-.25px}
+#planning .planner-summary .eyebrow{color:var(--green)}
+#planning .planner-summary .muted{margin:7px 0 0;line-height:1.5}
+#planning .weekly-meal-plan{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;align-items:start}
+#planning .planner-day{padding:17px;border-radius:16px;background:linear-gradient(145deg,#1a231b,#141a15);border-color:#303e31;box-shadow:0 8px 24px #00000012;transition:border-color .2s,transform .2s}
+#planning .planner-day:hover{border-color:#53694c;transform:translateY(-2px)}
+#planning .planner-day h3{display:flex;align-items:center;gap:9px;margin:0 0 13px;font-size:16px;letter-spacing:-.2px;text-transform:capitalize}
+#planning .planner-day h3:before{content:"";width:7px;height:25px;border-radius:8px;background:var(--green);box-shadow:0 0 14px #b7f36b33}
+#planning .planner-target{font-size:10px;color:#93a291;line-height:1.5;margin:0 0 12px;padding:8px 10px;border-radius:8px;background:#111812}
+#planning .planner-meals{grid-template-columns:1fr;gap:9px}
+#planning .planner-meal{position:relative;padding:14px 14px 13px 16px;border:1px solid #344236;border-radius:12px;background:linear-gradient(110deg,#18221a,#121813);transition:border-color .18s,background .18s}
+#planning .planner-meal:hover{border-color:#657d58;background:#1a261b}
+#planning .planner-meal:before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:4px;background:#789c5b}
+#planning .planner-meal-head{margin:0 0 9px;color:#c5e99f;font-size:10px;letter-spacing:.65px;text-transform:uppercase}
+#planning .planner-meal-head span:last-child{padding:4px 8px;border:1px solid #354735;border-radius:20px;background:#202d20;color:#d4efbd;font-variant-numeric:tabular-nums}
+#planning .planner-meal>strong{font:700 14px/1.45 var(--display);letter-spacing:-.15px;margin-bottom:5px}
+#planning .planner-meal>small{font-size:10px;line-height:1.5;color:#a6b2a5}
+#planning .planner-meal .planner-macros{margin-top:7px;color:#8f9e8e}
+#planning .planner-eaten{display:flex;align-items:center;gap:7px;margin:0 0 9px;color:#9eae9d;font-size:10px}
+#planning .planner-eaten input{width:15px;height:15px;padding:0;accent-color:var(--green)}
+#planning .planner-recipe-details{margin-top:12px;padding-top:10px;border-top:1px solid #2c382d}
+#planning .planner-recipe-details summary{display:inline-flex;align-items:center;gap:6px;color:var(--green);font-size:11px;font-weight:700}
+#planning .planner-recipe-details h4{margin:13px 0 6px;color:#cbd8c8;font-size:11px}
+#planning .planner-recipe-details .recipe-ingredient{font-size:11px;padding:7px 0}
+#planning .planner-steps{font-size:11px;line-height:1.6;padding-left:19px;color:#b6c1b5}
+#planning .planner-meal select{margin-top:12px;border-radius:8px;background:#101711;border-color:#354536;font-size:11px}
+#planning .planner-calorie-card{grid-column:1/-1;margin:0;padding:20px 22px;border-radius:15px;background:radial-gradient(circle at 90% 15%,#344b274d,transparent 35%),#19231a;border-color:#40543b}
+#planning .planner-calorie-card>strong{display:block;color:var(--green);font:800 25px var(--display);margin:9px 0}
+#planning .planner-calorie-card p{max-width:900px;line-height:1.6}
+#planning .planner-shopping{grid-column:1/-1;margin:2px 0 0;padding:20px 22px;border-radius:15px;background:linear-gradient(120deg,#1c281d,#151c16);border-color:#3a4938}
+#planning .planner-shopping h3{font-size:18px;margin:7px 0 12px}
+#planning .planner-shopping .recipe-ingredient{padding:11px 2px;font-size:12px}
+#planning .planner-shopping .recipe-ingredient b{color:var(--green);font-variant-numeric:tabular-nums}
+#planning>.disclaimer{padding:0 4px;line-height:1.6}
+@media(max-width:850px){#planning .weekly-meal-plan{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){#planning>.section-heading{align-items:flex-start;flex-direction:column;padding:21px 18px}#planning>.section-heading .button{width:100%}#planning .weekly-meal-plan{grid-template-columns:1fr}#planning .planner-summary{padding:18px}#planning .planner-summary .button{width:100%}#planning .planner-day{padding:14px}#planning .planner-calorie-card,#planning .planner-shopping{padding:17px}}
