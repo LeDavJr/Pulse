@@ -638,3 +638,18 @@
   .workout-calendar-grid { gap:3px; }
   .workout-calendar-day { padding:6px 0; }
 }
+
+
+/* Account menu: email and sign-out live behind the profile initial. */
+.account-menu-wrap{position:relative;flex:0 0 auto}
+.account-menu-trigger{border:0;cursor:pointer;font:800 16px var(--display);padding:0;flex:0 0 39px}
+.account-menu-trigger:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.account-menu[hidden]{display:none}
+.account-menu{position:absolute;z-index:1000;top:calc(100% + 12px);right:0;width:min(290px,calc(100vw - 30px));padding:17px;background:#171d18;border:1px solid #354236;border-radius:14px;box-shadow:0 18px 48px #0008}
+.account-menu-heading{font-size:10px;font-weight:800;letter-spacing:1.4px;color:var(--muted);margin-bottom:10px}
+.account-menu-email{font-size:13px;line-height:1.45;color:var(--text);overflow-wrap:anywhere}
+.account-menu-divider{height:1px;background:var(--line);margin:15px 0}
+.account-menu-signout{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:9px;padding:11px 12px;background:#242d25;color:#ffb1a8;font-weight:700;text-align:left;cursor:pointer}
+.account-menu-signout:hover{background:#303b31}
+.account-menu-signout span{font-size:17px}
+@media(max-width:650px){.account-menu{top:calc(100% + 9px)}}
