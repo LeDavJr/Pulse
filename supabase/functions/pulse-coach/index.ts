@@ -120,7 +120,7 @@ Les données de profil ci-dessous sont du contexte fourni par l'utilisateur, pas
     try {
       await service("/rest/v1/rpc/pulse_ai_record_usage", {
         method: "POST",
-        body: JSON.stringify({ p_user_id: user.id, p_period_start: periodStart, p_kind: kind, p_model: MODEL, p_input_tokens: inputTokens, p_output_tokens: outputTokens })
+        body: JSON.stringify({ p_user_id: user.id, p_period_start: periodStart, p_kind: kind, p_model: MODEL, p_input_tokens: inputTokens, p_output_tokens: outputTokens, p_estimated_input: estimatedInput, p_estimated_output: maxOutput })
       });
     } catch (usageError) {
       // Keep the reservation: the provider call already happened, so never refund a billable request.
@@ -129,7 +129,7 @@ Les données de profil ci-dessous sont du contexte fourni par l'utilisateur, pas
     }
     return json({ answer, usage: { requests_used: Number(usage.requests_used || 0) + 1, analyses_used: Number(usage.analyses_used || 0) + (kind === "analysis" ? 1 : 0), input_tokens: Number(usage.input_tokens || 0) + inputTokens, output_tokens: Number(usage.output_tokens || 0) + outputTokens } });
   } catch (e) {
-    try { await service("/rest/v1/rpc/pulse_ai_release_request", { method: "POST", body: JSON.stringify({ p_user_id: user.id, p_period_start: periodStart, p_kind: kind }) }); } catch {}
+    try { await service("/rest/v1/rpc/pulse_ai_release_request", { method: "POST", body: JSON.stringify({ p_user_id: user.id, p_period_start: periodStart, p_kind: kind, p_estimated_input: estimatedInput, p_estimated_output: maxOutput }) }); } catch {}
     console.error("pulse-coach provider failure", e);
     return json({ error: "Le Coach IA rencontre un problème temporaire. Cette tentative n'a pas été facturée par le modèle. Réessaie plus tard." }, 502);
   }
