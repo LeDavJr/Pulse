@@ -250,8 +250,15 @@
     const has=(terms,source)=>(terms||[]).some(term=>foodTermsMatch(term,source));
     return !has(prefs.allergies,searchable)&&!has(prefs.allergies,tags)&&!has(prefs.dislikes,searchable);
   }
+  function macroNeeds(profile){
+    if(!profile||!profile.target||!profile.weight||!profile.age||profile.age<18)return null;
+    const m=profile.member||{},training=(m.activities||[]).some(x=>x.date===new Date().toISOString().slice(0,10)&&["Musculation","Course","Vélo","Natation","Corde à sauter"].includes(x.type));
+    const rate=profile.age>=65?1.2:m.goal==="lose"?1.8:m.goal==="gain"?1.6:training?1.4:number(m.activity||1.2)<=1.2?.83:1.2;
+    const protein=profile.weight*rate,fat=profile.target*.30/9,carbs=Math.max(0,(profile.target-protein*4-fat*9)/4);
+    return {protein,carbs,fat};
+  }
   function buildPlan(weekStart,prefs){
-    const used=new Set(),days=[],profile=activeProfileNeeds();
+    const used=new Set(),days=[],profile=activeProfileNeeds(),dailyMacros=macroNeeds(profile);
     const mealTotal=prefs.meals.reduce((n,m)=>n+(mealWeights[m]||0),0)||1;
     for(let i=0;i<7;i++){const date=shiftDate(weekStart,i),slots=[];
       for(const meal of prefs.meals){
@@ -260,19 +267,25 @@
         if(!candidates.length)candidates=recipes.filter(r=>r.meal_type===meal&&recipeMatchesExclusions(r,exclusions)&&(prefs.diet==="omnivore"||r.diet_type===prefs.diet));
         if(!candidates.length)candidates=recipes.filter(r=>r.meal_type===meal&&recipeMatchesExclusions(r,exclusions));
         const fresh=candidates.filter(r=>!used.has(r.id)),pool=fresh.length?fresh:candidates;
-        const budget=profile?.target?profile.target*(mealWeights[meal]||0)/mealTotal:0;
+        const share=(mealWeights[meal]||0)/mealTotal,budget=profile?.target?profile.target*share:0;
+        const targets=dailyMacros?{protein:dailyMacros.protein*share,carbs:dailyMacros.carbs*share,fat:dailyMacros.fat*share}:null;
         const scored=pool.map(recipe=>{
-          const kcal=number(recipe.calories);
-          const ratio=budget>0&&kcal>0?budget/kcal:1;
-          return {recipe,ratio,feasible:ratio>=.8&&ratio<=1.25,score:Math.abs(Math.log(Math.max(.01,ratio)))};
+          const kcal=number(recipe.calories),factor=budget>0&&kcal>0?budget/kcal:1;
+          const nutrition=adjustedRecipeNutrition(recipe,factor);
+          const calorieError=budget>0?Math.abs(nutrition.kcal-budget)/Math.max(1,budget):0;
+          const macroError=targets?(
+            Math.abs(nutrition.protein-targets.protein)/Math.max(8,targets.protein)*1.5+
+            Math.abs(nutrition.carbs-targets.carbs)/Math.max(8,targets.carbs)+
+            Math.abs(nutrition.fat-targets.fat)/Math.max(4,targets.fat)
+          ):0;
+          return {recipe,score:macroError+calorieError*.65};
         });
-        const feasible=scored.filter(x=>x.feasible).sort((a,b)=>a.score-b.score);
-        const ranked=feasible.length?feasible:scored.sort((a,b)=>a.score-b.score);
+        const ranked=scored.sort((a,b)=>a.score-b.score);
         const shortlist=ranked.slice(0,Math.min(3,ranked.length));
         const chosen=shortlist.length?shortlist[Math.floor(Math.random()*shortlist.length)].recipe:null;
         if(chosen)used.add(chosen.id);slots.push({meal,recipeId:chosen?.id||null});
       }days.push({date,slots});
-    }return{weekStart,diet:prefs.diet,goal:prefs.goal,meals:prefs.meals,days,updatedAt:new Date().toISOString()};
+    }return{weekStart,diet:prefs.diet,goal:prefs.goal,meals:prefs.meals,days,updatedAt:new Date().toISOString(),macroBalanced:true};
   }
   function activeProfileNeeds(){
     try{
