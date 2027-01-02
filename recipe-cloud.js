@@ -250,6 +250,8 @@
     const has=(terms,source)=>(terms||[]).some(term=>foodTermsMatch(term,source));
     return !has(prefs.allergies,searchable)&&!has(prefs.allergies,tags)&&!has(prefs.dislikes,searchable);
   }
+  const MEAL_CALORIE_RESERVE=0.08;
+  const plannedMealCalories=target=>target*(1-MEAL_CALORIE_RESERVE);
   function macroNeeds(profile){
     if(!profile||!profile.target||!profile.weight||!profile.age||profile.age<18)return null;
     const m=profile.member||{},training=(m.activities||[]).some(x=>x.date===new Date().toISOString().slice(0,10)&&["Musculation","Course","Vélo","Natation","Corde à sauter"].includes(x.type));
@@ -267,8 +269,8 @@
         if(!candidates.length)candidates=recipes.filter(r=>r.meal_type===meal&&recipeMatchesExclusions(r,exclusions)&&(prefs.diet==="omnivore"||r.diet_type===prefs.diet));
         if(!candidates.length)candidates=recipes.filter(r=>r.meal_type===meal&&recipeMatchesExclusions(r,exclusions));
         const fresh=candidates.filter(r=>!used.has(r.id)),pool=fresh.length?fresh:candidates;
-        const share=(mealWeights[meal]||0)/mealTotal,budget=profile?.target?profile.target*share:0;
-        const targets=dailyMacros?{protein:dailyMacros.protein*share,carbs:dailyMacros.carbs*share,fat:dailyMacros.fat*share}:null;
+        const share=(mealWeights[meal]||0)/mealTotal,budget=profile?.target?plannedMealCalories(profile.target)*share:0;
+        const targets=dailyMacros?{protein:dailyMacros.protein*(1-MEAL_CALORIE_RESERVE)*share,carbs:dailyMacros.carbs*(1-MEAL_CALORIE_RESERVE)*share,fat:dailyMacros.fat*(1-MEAL_CALORIE_RESERVE)*share}:null;
         const scored=pool.map(recipe=>{
           const kcal=number(recipe.calories),factor=budget>0&&kcal>0?budget/kcal:1;
           const nutrition=adjustedRecipeNutrition(recipe,factor);
@@ -325,7 +327,7 @@
         '<div class="planner-meals">'+day.slots.map(slot=>{
           const exclusions=readFoodPreferences(),r=recipes.find(x=>x.id===slot.recipeId&&recipeMatchesExclusions(x,exclusions)),choices=recipes.filter(x=>x.meal_type===slot.meal&&recipeMatchesExclusions(x,exclusions)&&(plan.diet==="omnivore"||x.diet_type===plan.diet));
           const base=r?number(r.calories):0;
-          const budget=profile?.target?(profile.target*(mealWeights[slot.meal]||0)/weightTotal):0;
+          const budget=profile?.target?(plannedMealCalories(profile.target)*(mealWeights[slot.meal]||0)/weightTotal):0;
           const requestedFactor=profile?.target&&base>0?budget/base:1;
           const factor=profile?.target&&base>0?requestedFactor:1;
           const preparedServings=r?number(r.servings)*factor:0;
@@ -333,7 +335,7 @@
           return '<div class="planner-meal"><div class="planner-meal-head"><span>'+mealLabels[slot.meal]+'</span><span>'+(r?fmt(adjustedRecipeCalories(r,factor))+' kcal prévues':'À compléter')+'</span></div>'+(r?'<label class="planner-eaten"><input type="checkbox" data-plan-eaten="1" data-plan-date="'+day.date+'" data-plan-meal="'+slot.meal+'" data-plan-kcal="'+adjustedRecipeCalories(r,factor)+'" data-plan-protein="'+(nutrition?.protein||0)+'" data-plan-carbs="'+(nutrition?.carbs||0)+'" data-plan-fat="'+(nutrition?.fat||0)+'" data-plan-fiber="'+(nutrition?.fiber||0)+'" '+(slot.eaten?'checked':'')+'> J’ai mangé ce repas</label>':'')+'<strong>'+safe(r?.title||"Aucune recette compatible")+'</strong>'+(nutrition?'<small class="planner-macros">Protéines '+fmt(nutrition.protein)+' g · Glucides '+fmt(nutrition.carbs)+' g · Lipides '+fmt(nutrition.fat)+' g · Fibres '+fmt(nutrition.fiber)+' g</small>':'')+'<small>'+(r&&profile?.target?'Quantité calculée : '+fmt(preparedServings)+' portion(s) de recette':r?fmt(base)+' kcal pour la recette standard':'Aucune recette compatible avec tes exclusions pour ce repas.')+'</small>'+(r?'<details class="planner-recipe-details"><summary>Voir les ingrédients et la préparation</summary><h4>Ingrédients · quantités adaptées</h4>'+(r.ingredients||[]).map(ing=>'<div class="recipe-ingredient"><span>'+safe(ing.name)+'</span><b>'+ingredientAmount(ing,factor)+'</b></div>').join("")+'<h4>Étapes de préparation</h4>'+(r.steps?.length?'<ol class="planner-steps">'+r.steps.map(step=>'<li>'+safe(step.instruction)+(step.duration_minutes?' <small>('+fmt(step.duration_minutes)+' min)</small>':'')+'</li>').join("")+'</ol>':'<p class="muted">Aucune étape de préparation renseignée.</p>')+'</details>':'<p class="disclaimer">PULSE ne remplace pas cette recette par un aliment exclu.</p>')+(choices.length?'<select data-plan-date="'+day.date+'" data-plan-meal="'+slot.meal+'"><option value="">Choisir une autre recette sûre…</option>'+choices.map(x=>'<option value="'+x.id+'" '+(x.id===slot.recipeId?"selected":"")+'>'+safe(x.title)+'</option>').join("")+'</select>':'')+'</div>';
         }).join("")+'</div></div></details>';
     }).join("");
-    host.innerHTML=(profile?.target?'<div class="panel planner-calorie-card"><div class="eyebrow">BESOINS DU PROFIL ACTIF</div><strong>'+fmt(profile.target)+' kcal / jour</strong><p class="muted">Maintien estimé : '+fmt(profile.maintenance)+' kcal/jour · poids utilisé : '+fmt(profile.weight)+' kg. Portions calculées pour '+safe(profile.member.firstName||"ce profil")+'.</p><p class="disclaimer">Répartition indicative : petit-déjeuner 25 %, déjeuner 35 %, dîner 30 %, collation 10 %. Les quantités sont ajustées à partir des calories estimées des recettes, pas une prescription nutritionnelle.</p></div>':'<div class="panel planner-calorie-card"><strong>Personnalisation calorique indisponible</strong><p class="muted">'+safe(profile?.reason||"Profil introuvable.")+'</p></div>')+dayHtml;
+    host.innerHTML=(profile?.target?'<div class="panel planner-calorie-card"><div class="eyebrow">BESOINS DU PROFIL ACTIF</div><strong>'+fmt(profile.target)+' kcal / jour</strong><p class="muted">Maintien estimé : '+fmt(profile.maintenance)+' kcal/jour · poids utilisé : '+fmt(profile.weight)+' kg. Portions calculées pour '+safe(profile.member.firstName||"ce profil")+'.</p><p class="disclaimer">Les repas planifiés visent environ 92 % de l’objectif calorique, en gardant une réserve indicative de 8 % pour les shakers et collations. Le besoin du profil intègre déjà son niveau d’activité habituel ; les séances supplémentaires restent à considérer séparément. Les quantités sont ajustées à partir des calories estimées des recettes, pas une prescription nutritionnelle.</p></div>':'<div class="panel planner-calorie-card"><strong>Personnalisation calorique indisponible</strong><p class="muted">'+safe(profile?.reason||"Profil introuvable.")+'</p></div>')+dayHtml;
   }
   function shoppingItemsForDays(days){
     const shopping={};
@@ -341,7 +343,7 @@
     const weightTotal=meals.reduce((n,m)=>n+(mealWeights[m]||0),0)||1;
     (days||[]).forEach(day=>(day.slots||[]).forEach(slot=>{
       const r=recipes.find(x=>x.id===slot.recipeId);if(!r)return;
-      const base=number(r.calories),budget=profile?.target?(profile.target*(mealWeights[slot.meal]||0)/weightTotal):0;
+      const base=number(r.calories),budget=profile?.target?(plannedMealCalories(profile.target)*(mealWeights[slot.meal]||0)/weightTotal):0;
       const factor=profile?.target&&base>0?budget/base:1;
       (r.ingredients||[]).forEach(ing=>{
         const grams=number(ing.grams)*factor,name=String(ing.name||"Ingrédient").trim();
