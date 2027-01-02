@@ -144,7 +144,9 @@ function makeProgram(settings){
   if(/oiseau|face pull/i.test(n))return "rear-delt";
   if(/élévation latérale|shrug/i.test(n))return "side-delt";
   if(/curl/i.test(n))return "biceps-isolation";
-  if(/triceps|barre au front|dips/i.test(n))return "triceps-isolation";
+  if(/extension au-dessus de la tête|barre au front/i.test(n))return "triceps-overhead";
+  if(/extension.*poulie|extension triceps/i.test(n))return "triceps-pushdown";
+  if(/dips|développé couché prise serrée|pompes serrées/i.test(n))return "triceps-compound";
   if(/mollet/i.test(n))return "calves";
   if(/gainage|dead bug|bird dog|crunch|hollow/i.test(n))return "core";
   return "accessory";
@@ -187,8 +189,8 @@ function makeProgram(settings){
      const pat=pattern(e[0]),compound=isCompound(e[0]);
      if(pass===0&&!compound)return false;
      if(pass===1&&compound)return false;
-     if(pass===2)return false;
-     if(groupCount[group]>= (mins<45?1:mins<75?2:3))return false;
+     if(pass===2&&compound)return false;
+     if(groupCount[group]>= (mins<45?2:mins<75?3:4))return false;
      // Deux variantes du même schéma ne doivent pas remplir une séance.
      if(patterns.has(pat))return false;
      if(group==="shoulder"&&pat==="press-vertical"&&groups.includes("chest")&&selected.some(x=>x.group==="chest"))return false;
