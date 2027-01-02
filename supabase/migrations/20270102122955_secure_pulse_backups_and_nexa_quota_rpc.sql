@@ -8,7 +8,11 @@ ALTER TABLE IF EXISTS public.pulse_recipe_reports_backup_20261229 ENABLE ROW LEV
 
 -- Quota reservation is performed only by the authenticated Edge Function
 -- using the Supabase service role. Never expose this RPC to browser roles.
-REVOKE ALL ON FUNCTION public.pulse_ai_reserve_request(uuid,date,text,integer,integer)
-FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.pulse_ai_reserve_request(uuid,date,text,integer,integer)
-TO service_role;
+DO $nexa$
+BEGIN
+  IF to_regprocedure('public.pulse_ai_reserve_request(uuid,date,text,integer,integer)') IS NOT NULL THEN
+    EXECUTE 'REVOKE ALL ON FUNCTION public.pulse_ai_reserve_request(uuid,date,text,integer,integer) FROM PUBLIC, anon, authenticated';
+    EXECUTE 'GRANT EXECUTE ON FUNCTION public.pulse_ai_reserve_request(uuid,date,text,integer,integer) TO service_role';
+  END IF;
+END
+$nexa$;
