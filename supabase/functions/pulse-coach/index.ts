@@ -10,7 +10,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const OPENAI_KEY = Deno.env.get("OPENAI_API_KEY") || "";
-const MODEL = Deno.env.get("OPENAI_MODEL") || "gpt-6-luna";
+const MODEL = Deno.env.get("OPENAI_MODEL") || "";
 
 async function service(path: string, init: RequestInit = {}) {
   const response = await fetch(SUPABASE_URL + path, {
@@ -71,6 +71,7 @@ Deno.serve(async (req: Request) => {
   if (body.action !== "chat") return json({ error: "Action inconnue." }, 400);
   if (!active) return json({ error: "Le Coach IA est réservé aux abonnés PULSE Premium. Ton accès n'est pas encore activé." }, 402);
   if (!OPENAI_KEY) return json({ error: "Le Coach est installé, mais la clé API OpenAI doit encore être ajoutée dans les secrets Supabase (OPENAI_API_KEY)." }, 503);
+  if (!MODEL) return json({ error: "Le modèle OpenAI doit être défini dans le secret Supabase OPENAI_MODEL avant activation." }, 503);
 
   const kind = body.kind === "analysis" ? "analysis" : "standard";
   if (!Array.isArray(body.messages) || body.messages.length < 1 || body.messages.length > 10) return json({ error: "Conversation invalide." }, 400);
