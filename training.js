@@ -133,14 +133,16 @@ function makeProgram(settings){
  const isCompound=name=>/développé|squat|presse|tirage|rowing|soulevé|hip thrust|pompes|fentes|traction|pike push|step-up/i.test(name);
  const pattern=name=>{
   const n=name.toLowerCase();
-  if(/développé|pompe|pec deck|écarté|presse poitrine/i.test(n))return "press-horizontal";
+  if(/pec deck|écarté/i.test(n))return "chest-fly";
+  if(/développé|pompe|presse poitrine/i.test(n))return "press-horizontal";
   if(/développé.*épaules|pike push|élévation frontale/i.test(n))return "press-vertical";
   if(/tirage vertical|traction|pulldown/i.test(n))return "pull-vertical";
   if(/rowing|tirage horizontal/i.test(n))return "pull-horizontal";
   if(/squat|presse à cuisses|leg extension/i.test(n))return "knee-dominant";
   if(/soulevé|leg curl|hip hinge|pont fessier|hip thrust/i.test(n))return "hip-hinge";
   if(/fente|step-up/i.test(n))return "unilateral-leg";
-  if(/élévation latérale|oiseau|face pull|shrug/i.test(n))return "shoulder-isolation";
+  if(/oiseau|face pull/i.test(n))return "rear-delt";
+  if(/élévation latérale|shrug/i.test(n))return "side-delt";
   if(/curl/i.test(n))return "biceps-isolation";
   if(/triceps|barre au front|dips/i.test(n))return "triceps-isolation";
   if(/mollet/i.test(n))return "calves";
