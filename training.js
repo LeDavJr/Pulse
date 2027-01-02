@@ -115,7 +115,7 @@ function makeProgram(settings){
  const selectedDays=Array.isArray(settings.days)&&settings.days.length?settings.days:days.slice(0,Number(settings.frequency));const count=selectedDays.length,mins=Number(settings.duration),level=settings.level,types=templates(count);
  const maxExercises=mins<=30?4:mins<=45?5:mins<=60?6:mins<=75?7:mins<=90?8:9;
  const factor=level==="beginner"?-1:level==="intermediate"?0:1;
- return types.map(([name,groups],idx)=>{
+ const sessions=types.map(([name,groups],idx)=>{
   const source=settings.equipment==="home"?homeLibrary:library;
   const byGroup=groups.map(group=>(source[group]||[]).filter(e=>settings.equipment!=="basic"||basicAllowed.includes(e[0])));
   const variant=settings.variant||"1";
@@ -139,6 +139,28 @@ function makeProgram(settings){
   }).sort((a,b)=>groups.indexOf(a.group)-groups.indexOf(b.group)||(a.kind==="compound"?0:1)-(b.kind==="compound"?0:1));
   return {name,day:selectedDays[idx],exercises};
  });
+ const priorities=settings.weakPoints&&typeof settings.weakPoints==="object"?settings.weakPoints:{};
+ const validGroups=["chest","back","shoulder","biceps","triceps","legs","core"];
+ for(const group of validGroups){
+  const priority=Math.max(0,Math.min(3,Number(priorities[group])||0));if(!priority)continue;
+  const source=settings.equipment==="home"?homeLibrary:library;
+  const allowed=(source[group]||[]).filter(e=>settings.equipment!=="basic"||basicAllowed.includes(e[0]));
+  if(!allowed.length)continue;
+  const main=sessions.find(s=>s.exercises.some(e=>e.group===group));
+  if(main){
+   const target=main.exercises.filter(e=>e.group===group).slice(0,priority===3?3:2);
+   target.forEach(e=>e.sets=Math.min(5,e.sets+1));
+  }
+  // Ajoute un rappel léger sur une autre séance, sans doubler un exercice déjà présent.
+  const secondary=sessions.find(s=>s!==main&&!s.exercises.some(e=>e.group===group));
+  if(secondary){
+   const candidate=allowed.find(e=>/écartés|élévations latérales|curl|extension|kickback|oiseau|mollets|gainage|rowing|pompes/i.test(e[0]))||allowed[allowed.length-1];
+   if(candidate&&!secondary.exercises.some(e=>e.name===candidate[0])){
+    secondary.exercises.push({name:candidate[0],muscle:candidate[1],group,kind:"isolation",sets:priority===3?3:2,reps:candidate[3],rest:candidate[4],priorityReminder:true});
+   }
+  }
+ }
+ return sessions;
 }
 function openReplacement(data,sessionIndex,exerciseIndex){
  const session=data.sessions[sessionIndex],current=session?.exercises?.[exerciseIndex];if(!current)return;
@@ -262,12 +284,25 @@ function openWorkoutDays(){
 }
 $("#workout-days-open")?.addEventListener("click",openWorkoutDays);
 
+
+const weakPointLabels={chest:"Pectoraux",back:"Dos",shoulder:"Épaules",biceps:"Biceps",triceps:"Triceps",legs:"Jambes",core:"Abdominaux / gainage"};
+function weakPointSummary(points){const entries=Object.entries(points||{}).filter(([,v])=>Number(v)>0);return entries.length?entries.map(([k,v])=>weakPointLabels[k]+" · "+(["","Léger","Moyen","Élevé"][Number(v)]||"")).join(" / "):"Aucune priorité sélectionnée"}
+function openWeakPoints(){
+ document.querySelector("#workout-weakpoints-modal")?.remove();const form=$("#workout-settings"),current=JSON.parse(form.elements.weakPoints.value||"{}");
+ const modal=document.createElement("div");modal.id="workout-weakpoints-modal";modal.className="exercise-advice-backdrop";
+ modal.innerHTML='<section class="exercise-advice-modal workout-days-modal" role="dialog" aria-modal="true" aria-labelledby="workout-weakpoints-title"><div class="exercise-advice-head"><div><div class="eyebrow">PULSE · PERSONNALISATION</div><h2 id="workout-weakpoints-title">Mes points à développer</h2></div><button type="button" class="exercise-advice-close" aria-label="Fermer">×</button></div><div class="exercise-advice-body"><p class="muted">Choisis les muscles que tu souhaites prioriser. Le niveau règle l’importance du volume ajouté, sans remplacer le travail des autres muscles.</p><div class="workout-weakpoint-list">'+Object.entries(weakPointLabels).map(([key,label])=>'<label class="workout-weakpoint-row"><span><input type="checkbox" data-weak="'+key+'" '+(Number(current[key])>0?"checked":"")+'><strong>'+label+'</strong></span><select data-level="'+key+'" '+(Number(current[key])>0?"":"disabled")+'><option value="1" '+(Number(current[key])===1?"selected":"")+'>Léger</option><option value="2" '+(Number(current[key])===2?"selected":"")+'>Moyen</option><option value="3" '+(Number(current[key])===3?"selected":"")+'>Élevé</option></select></label>').join("")+'</div><p class="disclaimer">Une priorité élevée ne signifie pas s’entraîner jusqu’à l’épuisement. La récupération et la progression restent prioritaires.</p><div class="form-footer"><button type="button" class="button secondary" data-weak-cancel>Annuler</button><button type="button" class="button" data-weak-confirm>Enregistrer</button></div></div></section>';
+ document.body.appendChild(modal);const close=()=>modal.remove();modal.querySelector(".exercise-advice-close").onclick=close;modal.querySelector("[data-weak-cancel]").onclick=close;modal.addEventListener("click",e=>{if(e.target===modal)close()});
+ modal.querySelectorAll("[data-weak]").forEach(box=>box.addEventListener("change",()=>{modal.querySelector('[data-level="'+box.dataset.weak+'"]').disabled=!box.checked}));
+ modal.querySelector("[data-weak-confirm]").onclick=()=>{const points={};modal.querySelectorAll("[data-weak]:checked").forEach(box=>points[box.dataset.weak]=Number(modal.querySelector('[data-level="'+box.dataset.weak+'"]').value));form.elements.weakPoints.value=JSON.stringify(points);$("#workout-weakpoints-summary").textContent=weakPointSummary(points);close()};
+}
+$("#workout-weakpoints-open")?.addEventListener("click",openWeakPoints);
+
 function render(){
  const all=load(),host=$("#workout-program"),form=$("#workout-settings");if(!host||!form)return;
  let data=all[activeId()];
- if(!data){const settings={frequency:"6",days:days.slice(0,6),duration:"120",level:"intermediate",equipment:"gym",variant:"1"};data={settings,sessions:makeProgram(settings),history:[]};save(data);}
+ if(!data){const settings={frequency:"6",days:days.slice(0,6),duration:"120",level:"intermediate",equipment:"gym",variant:"1",weakPoints:{}};data={settings,sessions:makeProgram(settings),history:[]};save(data);}
  data.history=data.history||[];
- data.settings.days=Array.isArray(data.settings.days)&&data.settings.days.length?data.settings.days:days.slice(0,Math.max(1,Math.min(6,Number(data.settings.frequency)||6)));data.settings.frequency=String(data.settings.days.length);form.elements.frequency.value=data.settings.frequency;form.elements.days.value=data.settings.days.join(",");$("#workout-days-summary").textContent=data.settings.days.length+" jour(s) : "+data.settings.days.join(", ");form.elements.duration.value=data.settings.duration;form.elements.level.value=data.settings.level;form.elements.equipment.value=data.settings.equipment;form.elements.variant.value=data.settings.variant||"1";
+ data.settings.days=Array.isArray(data.settings.days)&&data.settings.days.length?data.settings.days:days.slice(0,Math.max(1,Math.min(6,Number(data.settings.frequency)||6)));data.settings.frequency=String(data.settings.days.length);form.elements.frequency.value=data.settings.frequency;form.elements.days.value=data.settings.days.join(",");$("#workout-days-summary").textContent=data.settings.days.length+" jour(s) : "+data.settings.days.join(", ");form.elements.duration.value=data.settings.duration;form.elements.level.value=data.settings.level;form.elements.equipment.value=data.settings.equipment;form.elements.variant.value=data.settings.variant||"1";data.settings.weakPoints=data.settings.weakPoints||{};form.elements.weakPoints.value=JSON.stringify(data.settings.weakPoints);$("#workout-weakpoints-summary").textContent=weakPointSummary(data.settings.weakPoints);
  host.innerHTML='<div class="workout-program-head"><div><div class="eyebrow">PROGRAMME PERSONNALISÉ</div><h3>'+data.sessions.length+' séances par semaine · '+data.settings.duration+' min / séance</h3></div><button class="button secondary" type="button" id="workout-regenerate">Régénérer</button></div><div class="workout-session-grid">'+data.sessions.map((s,i)=>'<article class="panel workout-session"><div class="eyebrow">'+s.day.toUpperCase()+'</div><h3>'+esc(s.name)+'</h3><div class="workout-calories">🔥 '+(sessionCalories(data,s)!==null?'Environ '+sessionCalories(data,s)+' kcal':'Renseigne ton poids dans ton profil pour estimer les calories')+'</div><form class="workout-log-form" data-session="'+i+'"><div class="workout-exercise-summary">'+s.exercises.map(e=>'<div class="workout-summary-row"><div class="workout-summary-main"><strong>'+esc(e.name)+'</strong><span>'+esc(e.sets)+' séries × '+esc(e.reps)+' reps</span></div><div class="workout-row-actions"><button type="button" class="workout-advice-button" data-advice-name="'+esc(e.name)+'" data-advice-reps="'+esc(e.reps)+'">Conseils</button><button type="button" class="workout-help-button" data-help-name="'+esc(e.name)+'" data-help-muscle="'+esc(e.muscle)+'">Aide</button><button type="button" class="workout-replace-button" data-session-index="'+i+'" data-exercise-index="'+s.exercises.indexOf(e)+'">Remplacer</button></div></div>').join("")+'</div><button type="button" class="button secondary workout-complete-toggle" aria-expanded="false">Compléter ma séance</button><div class="workout-exercises" hidden>'+s.exercises.map((e,j)=>{const sets=Number(e.sets)||3,rec=suggestion(data,e.name,e.reps),draft=data.inProgress?.sessionIndex===i?data.inProgress.exercises?.[e.name]:null;return '<section class="workout-track-exercise" data-exercise-index="'+j+'"><div class="workout-track-title"><div><strong>'+esc(e.name)+'</strong><small>'+esc(e.muscle)+' · cible '+esc(e.reps)+' reps · repos '+esc(e.rest)+'</small></div>'+(e.name==="Tirage vertical poitrine"?'<button type="button" class="workout-help-button" data-exercise-demo="tirage-vertical-poitrine">Voir la démonstration 3D</button>':'')+'<span class="workout-advice">'+esc(rec.text)+'</span></div><div class="workout-set-head"><span>Série</span><span>Charge (kg)</span><span>Répétitions</span></div>'+Array.from({length:sets},(_,k)=>'<div class="workout-set-row"><b>'+(k+1)+'</b><input type="number" min="0" step="0.5" name="w-'+j+'-'+k+'" value="'+esc(draft?.sets?.[k]?.weight??rec.weight)+'" placeholder="kg" aria-label="Charge '+(k+1)+' pour '+esc(e.name)+'"><input type="number" min="0" step="1" name="r-'+j+'-'+k+'" value="'+(draft?.sets?.[k]?.reps??rec.reps)+'" aria-label="Répétitions '+(k+1)+' pour '+esc(e.name)+'"></div>').join("")+'</section><button type="button" class="button secondary workout-save-exercise" data-exercise-save="'+j+'">Enregistrer cet exercice</button>'}).join("")+'</div><button class="button workout-save" type="submit">Enregistrer cette séance</button></form></article>').join("")+'</div><section class="panel workout-history"><div class="eyebrow">SUIVI DE PROGRESSION</div><h3>Historique des séances</h3>'+(data.history.length?'<div class="workout-history-list">'+data.history.slice().reverse().slice(0,12).map(h=>'<div class="workout-history-item"><b>'+esc(h.session)+'</b><span>'+new Date(h.date+"T12:00:00").toLocaleDateString("fr-FR")+'</span><small>'+h.exercises.length+' exercices enregistrés</small></div>').join("")+'</div>':'<p class="muted">Tes séances enregistrées et tes progrès apparaîtront ici.</p>')+'</section><div class="panel workout-guidance"><h3>La surcharge progressive</h3><ul><li>Atteins progressivement le haut de la fourchette de répétitions sur toutes les séries.</li><li>Quand tu y arrives avec une technique stable et 1 à 3 répétitions en réserve, augmente la charge du plus petit incrément disponible.</li><li>Si tu n’atteins pas encore les répétitions visées, garde la même charge et cherche à faire un peu mieux la prochaine fois.</li><li>Ne force pas une augmentation si tu es fatigué, si la technique se dégrade ou si une douleur apparaît.</li></ul><p class="disclaimer">Les suggestions sont indicatives. Les charges doivent être adaptées à chaque exercice, au matériel, à la technique et à la récupération.</p></div>';
  $("#workout-regenerate").onclick=()=>form.requestSubmit();
  host.querySelectorAll(".workout-help-button").forEach(b=>b.addEventListener("click",()=>openExerciseHelp(b.dataset.helpName,b.dataset.helpMuscle)));
@@ -298,7 +333,7 @@ function render(){
   });
  });
 }
-$("#workout-settings")?.addEventListener("submit",e=>{e.preventDefault();const f=e.currentTarget,settings={frequency:String((f.elements.days.value||"").split(",").filter(Boolean).length),days:(f.elements.days.value||"").split(",").filter(Boolean),duration:f.elements.duration.value,level:f.elements.level.value,equipment:f.elements.equipment.value,variant:f.elements.variant.value||"1"},sessions=makeProgram(settings);const previous=load()[activeId()]||{};save({settings,sessions,history:previous.history||[],updatedAt:new Date().toISOString()});render();if(typeof window.toast==="function")window.toast("Programme de musculation généré.");});
+$("#workout-settings")?.addEventListener("submit",e=>{e.preventDefault();const f=e.currentTarget,settings={frequency:String((f.elements.days.value||"").split(",").filter(Boolean).length),days:(f.elements.days.value||"").split(",").filter(Boolean),duration:f.elements.duration.value,level:f.elements.level.value,equipment:f.elements.equipment.value,variant:f.elements.variant.value||"1",weakPoints:JSON.parse(f.elements.weakPoints.value||"{}")},sessions=makeProgram(settings);const previous=load()[activeId()]||{};save({settings,sessions,history:previous.history||[],updatedAt:new Date().toISOString()});render();if(typeof window.toast==="function")window.toast("Programme de musculation généré.");});
 $("#active-member")?.addEventListener("change",render);
 document.addEventListener("click",e=>{const b=e.target.closest('[data-view="workouts"]');if(b)render()});
 render();
