@@ -303,7 +303,6 @@
     $("#planner-week-title").textContent="Du "+dateLabel(plan.weekStart)+" au "+dateLabel(shiftDate(plan.weekStart,6));
     $("#planner-week-copy").textContent="Profil : "+(profile?.member?.firstName||"Profil actif")+" · Régime : "+plan.diet+" · Objectif : "+({loss:"perte de poids",maintain:"maintien",gain:"prise de masse"}[plan.goal]||plan.goal);
     const validMeals=plan.meals||mealOrder,weightTotal=validMeals.reduce((n,m)=>n+(mealWeights[m]||0),0)||1;
-    let shopping={};
     const dayHtml=plan.days.map(day=>{
       const slots=day.slots.filter(slot=>slot.recipeId).map(slot=>({slot,recipe:recipes.find(x=>x.id===slot.recipeId)})).filter(x=>x.recipe);
       const baseTotal=slots.reduce((n,x)=>n+number(x.recipe.calories),0);
@@ -316,20 +315,50 @@
           const requestedFactor=profile?.target&&base>0?budget/base:1;
           const factor=profile?.target&&base>0?requestedFactor:1;
           const preparedServings=r?number(r.servings)*factor:0;
-          if(r)(r.ingredients||[]).forEach(ing=>{
-            // Aggregate raw quantities first; round eggs only once after all planned meals are combined.
-            const grams=number(ing.grams)*factor,name=String(ing.name||"Ingrédient").trim();
-            const key=name.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("fr").replace(/[’']/g,"'").replace(/\\s+/g," ").trim();
-            const isEgg=/^(?:œufs?|oeufs?)\b/i.test(name);
-            if(grams>0){if(!shopping[key])shopping[key]={name,grams:0,isEgg};shopping[key].grams+=grams;}
-          });
           const nutrition=r?adjustedRecipeNutrition(r,factor):null;
           return '<div class="planner-meal"><div class="planner-meal-head"><span>'+mealLabels[slot.meal]+'</span><span>'+(r?fmt(adjustedRecipeCalories(r,factor))+' kcal prévues':'À compléter')+'</span></div>'+(r?'<label class="planner-eaten"><input type="checkbox" data-plan-eaten="1" data-plan-date="'+day.date+'" data-plan-meal="'+slot.meal+'" data-plan-kcal="'+adjustedRecipeCalories(r,factor)+'" '+(slot.eaten?'checked':'')+'> J’ai mangé ce repas</label>':'')+'<strong>'+safe(r?.title||"Aucune recette compatible")+'</strong>'+(nutrition?'<small class="planner-macros">Protéines '+fmt(nutrition.protein)+' g · Glucides '+fmt(nutrition.carbs)+' g · Lipides '+fmt(nutrition.fat)+' g · Fibres '+fmt(nutrition.fiber)+' g</small>':'')+'<small>'+(r&&profile?.target?'Quantité calculée : '+fmt(preparedServings)+' portion(s) de recette':r?fmt(base)+' kcal pour la recette standard':'Aucune recette compatible avec tes exclusions pour ce repas.')+'</small>'+(r?'<details class="planner-recipe-details"><summary>Voir les ingrédients et la préparation</summary><h4>Ingrédients · quantités adaptées</h4>'+(r.ingredients||[]).map(ing=>'<div class="recipe-ingredient"><span>'+safe(ing.name)+'</span><b>'+ingredientAmount(ing,factor)+'</b></div>').join("")+'<h4>Étapes de préparation</h4>'+(r.steps?.length?'<ol class="planner-steps">'+r.steps.map(step=>'<li>'+safe(step.instruction)+(step.duration_minutes?' <small>('+fmt(step.duration_minutes)+' min)</small>':'')+'</li>').join("")+'</ol>':'<p class="muted">Aucune étape de préparation renseignée.</p>')+'</details>':'<p class="disclaimer">PULSE ne remplace pas cette recette par un aliment exclu.</p>')+(choices.length?'<select data-plan-date="'+day.date+'" data-plan-meal="'+slot.meal+'"><option value="">Choisir une autre recette sûre…</option>'+choices.map(x=>'<option value="'+x.id+'" '+(x.id===slot.recipeId?"selected":"")+'>'+safe(x.title)+'</option>').join("")+'</select>':'')+'</div>';
         }).join("")+'</div></article>';
     }).join("");
-    const list=Object.values(shopping).sort((a,b)=>a.name.localeCompare(b.name,"fr"));
-    host.innerHTML=(profile?.target?'<div class="panel planner-calorie-card"><div class="eyebrow">BESOINS DU PROFIL ACTIF</div><strong>'+fmt(profile.target)+' kcal / jour</strong><p class="muted">Maintien estimé : '+fmt(profile.maintenance)+' kcal/jour · poids utilisé : '+fmt(profile.weight)+' kg. Portions calculées pour '+safe(profile.member.firstName||"ce profil")+'.</p><p class="disclaimer">Répartition indicative : petit-déjeuner 25 %, déjeuner 35 %, dîner 30 %, collation 10 %. Les quantités sont ajustées à partir des calories estimées des recettes, pas une prescription nutritionnelle.</p></div>':'<div class="panel planner-calorie-card"><strong>Personnalisation calorique indisponible</strong><p class="muted">'+safe(profile?.reason||"Profil introuvable.")+'</p></div>')+dayHtml+
-      '<section class="panel planner-shopping"><div class="eyebrow">LISTE DE COURSES · 7 JOURS</div><h3>Quantités pour '+safe(profile?.member?.firstName||"le profil actif")+'</h3>'+(list.length?list.map(x=>'<div class="recipe-ingredient"><span>'+safe(x.name)+'</span><b>'+(x.isEgg?fmt(Math.ceil(x.grams/50))+(Math.ceil(x.grams/50)===1?" œuf":" œufs"):fmt(x.grams)+' g')+'</b></div>').join(""):'<p class="muted">Aucun ingrédient disponible dans les recettes prévues.</p>')+'</section>';
+  }
+  function shoppingItemsForDays(days){
+    const shopping={};
+    const plan=currentPlan(),profile=activeProfileNeeds(),meals=plan?.meals||mealOrder;
+    const weightTotal=meals.reduce((n,m)=>n+(mealWeights[m]||0),0)||1;
+    (days||[]).forEach(day=>(day.slots||[]).forEach(slot=>{
+      const r=recipes.find(x=>x.id===slot.recipeId);if(!r)return;
+      const base=number(r.calories),budget=profile?.target?(profile.target*(mealWeights[slot.meal]||0)/weightTotal):0;
+      const factor=profile?.target&&base>0?budget/base:1;
+      (r.ingredients||[]).forEach(ing=>{
+        const grams=number(ing.grams)*factor,name=String(ing.name||"Ingrédient").trim();
+        const key=name.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("fr").replace(/[’']/g,"'").replace(/\\s+/g," ").trim();
+        const isEgg=/^(?:œufs?|oeufs?)\\b/i.test(name);
+        if(grams>0){if(!shopping[key])shopping[key]={name,grams:0,isEgg};shopping[key].grams+=grams;}
+      });
+    }));
+    return Object.values(shopping).sort((a,b)=>a.name.localeCompare(b.name,"fr"));
+  }
+  function shoppingQuantity(item){return item.isEgg?fmt(Math.ceil(item.grams/50))+(Math.ceil(item.grams/50)===1?" œuf":" œufs"):fmt(item.grams)+" g";}
+  function openShoppingListModal(){
+    const plan=currentPlan();if(!plan){notify("Crée d'abord ton planning de repas.");return;}
+    document.getElementById("shopping-list-modal")?.remove();
+    const modal=document.createElement("div");modal.id="shopping-list-modal";modal.className="planner-modal-backdrop";
+    modal.innerHTML='<section class="shopping-export-modal" role="dialog" aria-modal="true" aria-labelledby="shopping-export-title"><div class="eyebrow">PULSE · LISTE DE COURSES</div><h2 id="shopping-export-title">Préparer ma liste de courses</h2><p class="muted">Choisis une journée ou regroupe les ingrédients de toute ta semaine.</p><label for="shopping-export-day">Période à exporter</label><select id="shopping-export-day"><option value="week">Toute la semaine</option>'+plan.days.map((d,i)=>'<option value="'+i+'">'+safe(dateLabel(d.date))+'</option>').join("")+'</select><div class="shopping-export-preview" id="shopping-export-preview"></div><div class="planner-modal-actions"><button type="button" class="button secondary" id="shopping-export-cancel">Annuler</button><button type="button" class="button" id="shopping-export-pdf">Générer le PDF</button></div><p class="disclaimer">Dans la fenêtre d’impression, choisis « Enregistrer au format PDF ».</p></section>';
+    document.body.appendChild(modal);
+    const select=modal.querySelector("#shopping-export-day"),preview=modal.querySelector("#shopping-export-preview");
+    const renderPreview=()=>{const days=select.value==="week"?plan.days:[plan.days[Number(select.value)]].filter(Boolean),items=shoppingItemsForDays(days);preview.innerHTML=items.length?'<strong>'+items.length+' ingrédients</strong><div>'+items.slice(0,6).map(x=>'<span>'+safe(x.name)+' · '+shoppingQuantity(x)+'</span>').join("")+(items.length>6?'<small>+ '+(items.length-6)+' autres ingrédients</small>':'')+'</div>':'<span class="muted">Aucun ingrédient prévu pour cette période.</span>';};
+    select.addEventListener("change",renderPreview);renderPreview();
+    modal.querySelector("#shopping-export-cancel").onclick=()=>modal.remove();
+    modal.addEventListener("click",e=>{if(e.target===modal)modal.remove();});
+    modal.querySelector("#shopping-export-pdf").onclick=()=>{
+      const days=select.value==="week"?plan.days:[plan.days[Number(select.value)]].filter(Boolean),items=shoppingItemsForDays(days);
+      if(!items.length){notify("Aucun ingrédient à exporter pour cette période.");return;}
+      const title=select.value==="week"?"Liste de courses · Toute la semaine":"Liste de courses · "+dateLabel(days[0].date);
+      const person=activeProfileNeeds()?.member?.firstName||"Profil actif";
+      const rows=items.map(x=>'<tr><td><span class="check"></span>'+safe(x.name)+'</td><td>'+shoppingQuantity(x)+'</td></tr>').join("");
+      const w=window.open("","_blank");if(!w){notify("Autorise les fenêtres pop-up pour générer le PDF.");return;}
+      w.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>'+safe(title)+'</title><style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#172019;margin:36px}header{border-bottom:3px solid #8ab95a;padding-bottom:18px;margin-bottom:24px}h1{font-size:25px;margin:0 0 7px}p{color:#657064;margin:0;font-size:12px}.tag{display:inline-block;margin-top:12px;background:#edf5e7;color:#41612f;padding:7px 10px;border-radius:20px;font-size:11px;font-weight:bold}table{width:100%;border-collapse:collapse}td{padding:13px 10px;border-bottom:1px solid #e3e9e1;font-size:13px}td:last-child{text-align:right;font-weight:bold;color:#385c2a;width:110px}.check{display:inline-block;width:13px;height:13px;border:1.5px solid #8a9885;border-radius:3px;margin-right:11px;vertical-align:-2px}.foot{margin-top:24px;font-size:10px;color:#7a8578}@media print{body{margin:18mm}tr{break-inside:avoid}}</style></head><body><header><h1>'+safe(title)+'</h1><p>Préparée pour '+safe(person)+' · '+days.length+' jour(s)</p><span class="tag">PULSE · ORGANISATION & NUTRITION</span></header><table><tbody>'+rows+'</tbody></table><div class="foot">Liste générée à partir des recettes prévues dans ton planning PULSE.</div></body></html>');
+      w.document.close();w.onload=()=>w.print();modal.remove();
+    };
   }
   function updatePlanChoice(date,meal,id){const p=currentPlan();if(!p)return;const d=p.days.find(x=>x.date===date),s=d?.slots.find(x=>x.meal===meal);if(s){const chosen=recipes.find(x=>x.id===id);if(chosen&&!recipeMatchesExclusions(chosen,readFoodPreferences())){notify("Cette recette contient un aliment exclu de tes préférences.");renderPlan(p);return;}s.recipeId=id||null;savePlan(p);notify("Repas mis à jour.");}}
   $("#open-meal-planner").addEventListener("click",showPlannerModal);$("#edit-meal-plan").addEventListener("click",showPlannerModal);$("#planner-generate-again").addEventListener("click",showPlannerModal);
