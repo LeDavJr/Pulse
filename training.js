@@ -3,7 +3,7 @@
 const KEY="pulse-workout-v1", $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const days=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
 const localDate=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-const library={"chest":[["Développé couché guidé ou barre","Pectoraux",3,"8–10","90 s"],["Développé incliné haltères","Haut des pectoraux",3,"8–12","90 s"],["Pec deck","Pectoraux",2,"12–15","60 s"],["Écartés poulie","Pectoraux",2,"12–15","60 s"],["Développé convergent machine","Pectoraux",3,"8–12","90 s"],["Développé incliné guidé","Haut des pectoraux",3,"8–12","90 s"],["Écartés haltères","Pectoraux",2,"10–15","60 s"],["Pompes lestées ou assistées","Pectoraux",2,"8–15","60 s"],["Développé décliné haltères","Bas des pectoraux",3,"8–12","90 s"],["Écartés poulie vis-à-vis bas","Pectoraux",2,"12–15","60 s"],["Développé couché haltères","Pectoraux",3,"8–12","90 s"],["Presse poitrine convergente","Pectoraux",3,"10–12","90 s"]],"back":[["Tirage vertical poitrine","Dos",3,"8–12","90 s"],["Rowing assis poulie","Dos",3,"8–12","90 s"],["Rowing haltère un bras","Dos",2,"10–12 / côté","75 s"],["Pull-over poulie","Dos",2,"12–15","60 s"],["Tractions assistées","Dos",3,"6–10","120 s"],["Rowing poitrine appuyée","Dos",3,"8–12","90 s"],["Tirage horizontal prise neutre","Dos",3,"10–12","90 s"],["Rowing barre guidée","Dos",3,"8–12","90 s"],["Tirage bras tendus à la poulie","Dos",2,"12–15","60 s"],["Tractions prise neutre assistées","Dos",3,"6–10","120 s"],["Rowing barre buste penché","Dos",3,"8–10","120 s"],["Rowing machine unilatéral","Dos",2,"10–12 / côté","75 s"],["Pulldown prise serrée","Dos",2,"10–12","75 s"]],"shoulder":[["Développé épaules machine","Épaules",2,"8–12","90 s"],["Élévations latérales","Épaules",3,"12–20","60 s"],["Oiseau machine ou poulie","Arrière d’épaule",2,"12–15","60 s"],["Développé haltères assis","Épaules",3,"8–12","90 s"],["Élévations latérales à la poulie","Épaules",2,"12–20","60 s"],["Oiseau haltères buste penché","Arrière d’épaule",2,"12–15","60 s"],["Face pull","Arrière d’épaule",2,"12–15","60 s"],["Élévations frontales haltères","Deltoïde antérieur",2,"10–15","60 s"],["Élévations latérales machine","Deltoïde moyen",3,"12–20","60 s"],["Shrugs haltères","Trapèzes",2,"10–15","60 s"]],"biceps":[["Curl haltères","Biceps",3,"8–12","60 s"],["Curl pupitre","Biceps",2,"10–12","60 s"],["Curl marteau","Biceps / avant-bras",2,"10–12","60 s"],["Curl barre EZ","Biceps",3,"8–12","75 s"],["Curl incliné haltères","Biceps",2,"10–12","60 s"],["Curl câble derrière le corps","Biceps",2,"12–15","60 s"],["Curl marteau corde","Biceps / avant-bras",2,"10–15","60 s"],["Curl concentration","Biceps",2,"10–12 / côté","60 s"],["Curl pupitre machine","Biceps",2,"10–12","60 s"],["Curl inversé barre EZ","Brachio-radial / avant-bras",2,"10–15","60 s"]],"triceps":[["Extension triceps à la poulie","Triceps",3,"10–15","60 s"],["Extension au-dessus de la tête à la corde","Triceps",2,"10–12","60 s"],["Développé couché prise serrée","Triceps",3,"6–10","90 s"],["Barre au front EZ","Triceps",2,"8–12","75 s"],["Extension unilatérale poulie","Triceps",2,"12–15","60 s"],["Dips assistés","Triceps",2,"8–12","90 s"],["Extension triceps barre droite","Triceps",2,"10–15","60 s"],["Extension triceps poulie prise inversée","Triceps",2,"12–15","60 s"]],"legs":[["Presse à cuisses","Quadriceps / fessiers",3,"10–12","120 s"],["Squat guidé ou goblet squat","Quadriceps / fessiers",3,"8–12","120 s"],["Leg curl","Ischio-jambiers",3,"10–15","75 s"],["Leg extension","Quadriceps",2,"12–15","60 s"],["Hip thrust machine","Fessiers",2,"10–12","90 s"],["Mollets à la presse","Mollets",2,"12–20","60 s"],["Squat hack","Quadriceps / fessiers",3,"8–12","120 s"],["Soulevé de terre roumain haltères","Ischio-jambiers / fessiers",3,"8–12","120 s"],["Leg curl assis","Ischio-jambiers",2,"10–15","75 s"],["Fentes bulgares","Quadriceps / fessiers",2,"8–12 / côté","90 s"],["Abducteurs machine","Fessiers",2,"12–20","60 s"],["Mollets debout machine","Mollets",2,"12–20","60 s"],["Soulevé de terre roumain barre","Ischio-jambiers / fessiers",3,"8–10","120 s"],["Fentes marchées haltères","Quadriceps / fessiers",2,"10 / côté","90 s"],["Squat sumo haltère","Adducteurs / fessiers",3,"10–12","90 s"],["Kickback poulie","Fessiers",2,"12–15 / côté","60 s"],["Adducteurs machine","Adducteurs",2,"12–20","60 s"],["Mollets assis machine","Mollets",2,"12–20","60 s"]]};
+const library={"chest":[["Développé couché guidé ou barre","Pectoraux",3,"8–10","90 s"],["Développé incliné haltères","Haut des pectoraux",3,"8–12","90 s"],["Pec deck","Pectoraux",2,"12–15","60 s"],["Écartés poulie","Pectoraux",2,"12–15","60 s"],["Développé convergent machine","Pectoraux",3,"8–12","90 s"],["Développé incliné guidé","Haut des pectoraux",3,"8–12","90 s"],["Écartés haltères","Pectoraux",2,"10–15","60 s"],["Pompes lestées ou assistées","Pectoraux",2,"8–15","60 s"],["Développé décliné haltères","Bas des pectoraux",3,"8–12","90 s"],["Écartés poulie vis-à-vis bas","Pectoraux",2,"12–15","60 s"],["Développé couché haltères","Pectoraux",3,"8–12","90 s"],["Presse poitrine convergente","Pectoraux",3,"10–12","90 s"]],"back":[["Tirage vertical poitrine","Dos",3,"8–12","90 s"],["Rowing assis poulie","Dos",3,"8–12","90 s"],["Rowing haltère un bras","Dos",2,"10–12 / côté","75 s"],["Pull-over poulie","Dos",2,"12–15","60 s"],["Tractions assistées","Dos",3,"6–10","120 s"],["Rowing poitrine appuyée","Dos",3,"8–12","90 s"],["Tirage horizontal prise neutre","Dos",3,"10–12","90 s"],["Rowing barre guidée","Dos",3,"8–12","90 s"],["Tirage bras tendus à la poulie","Dos",2,"12–15","60 s"],["Tractions prise neutre assistées","Dos",3,"6–10","120 s"],["Rowing barre buste penché","Dos",3,"8–10","120 s"],["Rowing machine unilatéral","Dos",2,"10–12 / côté","75 s"],["Pulldown prise serrée","Dos",2,"10–12","75 s"]],"shoulder":[["Développé épaules machine","Épaules",2,"8–12","90 s"],["Élévations latérales","Épaules",3,"12–20","60 s"],["Oiseau machine ou poulie","Arrière d’épaule",2,"12–15","60 s"],["Développé haltères assis","Épaules",3,"8–12","90 s"],["Élévations latérales à la poulie","Épaules",2,"12–20","60 s"],["Oiseau haltères buste penché","Arrière d’épaule",2,"12–15","60 s"],["Face pull","Arrière d’épaule",2,"12–15","60 s"],["Élévations frontales haltères","Deltoïde antérieur",2,"10–15","60 s"],["Élévations latérales machine","Deltoïde moyen",3,"12–20","60 s"],["Shrugs haltères","Trapèzes",2,"10–15","60 s"]],"biceps":[["Curl haltères","Biceps",3,"8–12","60 s"],["Curl pupitre","Biceps",2,"10–12","60 s"],["Curl marteau","Biceps / avant-bras",2,"10–12","60 s"],["Curl barre EZ","Biceps",3,"8–12","75 s"],["Curl incliné haltères","Biceps",2,"10–12","60 s"],["Curl câble derrière le corps","Biceps",2,"12–15","60 s"],["Curl marteau corde","Biceps / avant-bras",2,"10–15","60 s"],["Curl concentration","Biceps",2,"10–12 / côté","60 s"],["Curl pupitre machine","Biceps",2,"10–12","60 s"],["Curl inversé barre EZ","Brachio-radial / avant-bras",2,"10–15","60 s"]],"triceps":[["Extension triceps à la poulie","Triceps",3,"10–15","60 s"],["Extension au-dessus de la tête à la corde","Triceps",2,"10–12","60 s"],["Développé couché prise serrée","Triceps",3,"6–10","90 s"],["Barre au front EZ","Triceps",2,"8–12","75 s"],["Extension unilatérale poulie","Triceps",2,"12–15","60 s"],["Dips assistés","Triceps",2,"8–12","90 s"],["Extension triceps barre droite","Triceps",2,"10–15","60 s"],["Extension triceps poulie prise inversée","Triceps",2,"12–15","60 s"]],"legs":[["Presse à cuisses","Quadriceps / fessiers",3,"10–12","120 s"],["Squat guidé ou goblet squat","Quadriceps / fessiers",3,"8–12","120 s"],["Leg curl","Ischio-jambiers",3,"10–15","75 s"],["Leg extension","Quadriceps",2,"12–15","60 s"],["Hip thrust machine","Fessiers",2,"10–12","90 s"],["Mollets à la presse","Mollets",2,"12–20","60 s"],["Squat hack","Quadriceps / fessiers",3,"8–12","120 s"],["Soulevé de terre roumain haltères","Ischio-jambiers / fessiers",3,"8–12","120 s"],["Leg curl assis","Ischio-jambiers",2,"10–15","75 s"],["Fentes bulgares","Quadriceps / fessiers",2,"8–12 / côté","90 s"],["Abducteurs machine","Fessiers",2,"12–20","60 s"],["Mollets debout machine","Mollets",2,"12–20","60 s"],["Soulevé de terre roumain barre","Ischio-jambiers / fessiers",3,"8–10","120 s"],["Fentes marchées haltères","Quadriceps / fessiers",2,"10 / côté","90 s"],["Squat sumo haltère","Adducteurs / fessiers",3,"10–12","90 s"],["Kickback poulie","Fessiers",2,"12–15 / côté","60 s"],["Adducteurs machine","Adducteurs",2,"12–20","60 s"],["Mollets assis machine","Mollets",2,"12–20","60 s"]],"core":[["Crunch poulie","Abdominaux",2,"12–15","60 s"],["Gainage lesté","Abdominaux / stabilité",2,"30–45 s","45 s"],["Relevés de genoux suspendu","Abdominaux",2,"10–15","60 s"],["Pallof press poulie","Stabilité du tronc",2,"10–12 / côté","45 s"]]};
 const basicAllowed=["Développé couché guidé ou barre","Développé couché haltères","Développé incliné haltères","Développé convergent machine","Pec deck","Écartés poulie","Rowing haltère un bras","Rowing poitrine appuyée","Tirage vertical poitrine","Rowing assis poulie","Pull-over poulie","Curl haltères","Curl incliné haltères","Curl marteau","Extension triceps à la poulie","Extension au-dessus de la tête à la corde","Élévations latérales","Élévations latérales à la poulie","Oiseau haltères buste penché","Squat guidé ou goblet squat","Presse à cuisses","Leg curl","Leg curl assis","Leg extension","Hip thrust machine","Soulevé de terre roumain haltères","Fentes bulgares","Mollets debout machine","Gainage","Dead bug"];
 const homeLibrary={"chest":[["Pompes classiques","Pectoraux",3,"8–15","60 s"],["Pompes inclinées (mains sur support stable)","Pectoraux",3,"10–15","60 s"],["Pompes serrées","Pectoraux / triceps",2,"6–12","60 s"],["Pompes genoux","Pectoraux",3,"8–15","60 s"],["Développé au sol avec sac à dos","Pectoraux",3,"10–15","75 s"],["Pompes tempo lent","Pectoraux",2,"6–12","75 s"],["Pompes mains surélevées","Pectoraux",2,"10–15","60 s"]],"back":[["Rowing sous table très stable","Dos",3,"6–12","90 s"],["Superman alterné","Dos",2,"12–15","45 s"],["Y-T-W au sol","Haut du dos",2,"10–12","45 s"],["Rowing sac à dos buste penché","Dos",3,"10–15","75 s"],["Rowing un bras avec sac à dos","Dos",2,"10–12 / côté","60 s"],["Oiseau buste penché avec bouteilles","Arrière d’épaule",2,"12–15","45 s"],["W au sol","Haut du dos",2,"10–15","45 s"]],"shoulder":[["Pike push-ups adaptées","Épaules",3,"6–10","75 s"],["Élévations latérales avec bouteilles","Épaules",2,"12–20","45 s"],["Cercles de bras contrôlés","Épaules",2,"30–45 s","45 s"],["Élévations frontales avec bouteilles","Deltoïde antérieur",2,"12–15","45 s"],["Oiseau avec bouteilles","Deltoïde postérieur",2,"12–15","45 s"],["Pike push-ups mains sur support stable","Épaules",2,"6–10","75 s"]],"biceps":[["Curl avec sac à dos chargé","Biceps",3,"10–15","60 s"],["Curl isométrique avec serviette","Biceps",2,"20–30 s","45 s"],["Curl avec bouteilles","Biceps",2,"12–20","45 s"],["Curl marteau avec bouteilles","Biceps / avant-bras",2,"10–15","45 s"]],"triceps":[["Pompes serrées adaptées","Triceps",3,"8–12","60 s"],["Extension triceps au-dessus de la tête avec sac léger","Triceps",2,"10–15","60 s"],["Extension triceps un bras avec bouteille","Triceps",2,"10–15 / côté","45 s"],["Pompes prise serrée inclinées","Triceps",2,"8–12","60 s"]],"legs":[["Squat au poids du corps","Quadriceps / fessiers",3,"12–20","75 s"],["Fentes arrière alternées","Quadriceps / fessiers",3,"10–12 / côté","75 s"],["Pont fessier","Fessiers",3,"12–20","60 s"],["Soulevé de terre une jambe au poids du corps","Ischio-jambiers / équilibre",2,"10 / côté","60 s"],["Mollets debout","Mollets",3,"15–25","45 s"],["Chaise contre un mur","Quadriceps",2,"30–45 s","60 s"],["Squat sumo au poids du corps","Quadriceps / adducteurs",3,"12–20","60 s"],["Fentes latérales","Adducteurs / fessiers",2,"8–12 / côté","60 s"],["Pont fessier une jambe","Fessiers",2,"10–12 / côté","60 s"],["Step-up sur marche stable","Quadriceps / fessiers",2,"10 / côté","60 s"],["Soulevé de terre roumain avec sac","Ischio-jambiers / fessiers",2,"10–15","60 s"],["Mollets une jambe","Mollets",2,"12–20 / côté","45 s"]],"core":[["Gainage avant","Abdominaux",3,"30–45 s","45 s"],["Gainage latéral","Obliques",2,"20–40 s / côté","45 s"],["Dead bug","Stabilité du tronc",2,"10 / côté","45 s"],["Bird dog","Stabilité du tronc",2,"10 / côté","45 s"],["Crunch contrôlé","Abdominaux",2,"12–20","45 s"],["Planche avec toucher d’épaule","Stabilité du tronc",2,"10 / côté","45 s"],["Hollow hold adapté","Abdominaux",2,"15–30 s","45 s"],["Reverse crunch","Abdominaux",2,"10–15","45 s"]]};
 
@@ -104,13 +104,13 @@ async function openExerciseHelp(name,muscle){
  }catch(error){console.error("PULSE exercise help",error);modal.querySelector("#exercise-demo-content").innerHTML='<p class="muted">Impossible de charger cette fiche pour le moment.</p>';}
 }
 function templates(n){
- if(n<=1)return [["Full body",[ "chest","back","legs","shoulder","biceps","triceps","core" ]]];
- if(n===2)return [["Full body A",[ "legs","chest","back","shoulder","triceps","core" ]],["Full body B",[ "legs","back","chest","shoulder","biceps","core" ]]];
- if(n===3)return [["Push · Poussée",[ "chest","shoulder","triceps" ]],["Pull · Tirage",[ "back","biceps","shoulder","core" ]],["Legs · Jambes",[ "legs","core" ]]];
- if(n===4)return [["Haut A · Pectoraux & tirages",[ "chest","back","shoulder","biceps","triceps" ]],["Bas A · Quadriceps",[ "legs","core" ]],["Haut B · Angles & épaules",[ "back","chest","shoulder","biceps","triceps" ]],["Bas B · Chaîne postérieure",[ "legs","core" ]]];
- if(n===5)return [["Push · Poussée",[ "chest","shoulder","triceps" ]],["Pull · Tirage",[ "back","biceps","shoulder","core" ]],["Jambes · Complet",[ "legs","core" ]],["Haut · Rappel équilibré",[ "chest","back","shoulder","biceps","triceps" ]],["Bas · Rappel jambes",[ "legs","core" ]]];
- return [["Push A · Pectoraux prioritaires",[ "chest","shoulder","triceps" ]],["Pull A · Dos largeur",[ "back","biceps","shoulder","core" ]],["Legs A · Dominante quadriceps",[ "legs","core" ]],["Push B · Épaules & angles",[ "chest","shoulder","triceps" ]],["Pull B · Dos épaisseur",[ "back","biceps","shoulder","core" ]],["Legs B · Ischios & fessiers",[ "legs","core" ]]];
+ if(n<=2)return [["Full body A",[ "legs","chest","back","shoulder","biceps","triceps","core" ]],["Full body B",[ "legs","chest","back","shoulder","biceps","triceps","core" ]]].slice(0,n);
+ if(n===3)return [["Push · Pectoraux / épaules / triceps",[ "chest","shoulder","triceps" ]],["Pull · Dos / arrière d’épaules / biceps",[ "back","shoulder","biceps" ]],["Legs · Jambes complètes",[ "legs","core" ]]];
+ if(n===4)return [["Upper A · Pectoraux prioritaires",[ "chest","back","shoulder","biceps","triceps" ]],["Lower A · Dominante quadriceps",[ "legs","core" ]],["Upper B · Dos prioritaire",[ "back","chest","shoulder","biceps","triceps" ]],["Lower B · Chaîne postérieure",[ "legs","core" ]]];
+ if(n===5)return [["Push A · Pectoraux",[ "chest","shoulder","triceps" ]],["Pull A · Largeur du dos",[ "back","shoulder","biceps" ]],["Legs · Jambes complètes",[ "legs","core" ]],["Upper · Rappel équilibré",[ "chest","back","shoulder","biceps","triceps" ]],["Lower / points faibles",[ "legs","core","chest","back","shoulder","biceps","triceps" ]]];
+ return [["Push A · Pectoraux",[ "chest","shoulder","triceps" ]],["Pull A · Largeur du dos",[ "back","shoulder","biceps" ]],["Legs A · Dominante quadriceps",[ "legs","core" ]],["Push B · Épaules et angles complémentaires",[ "shoulder","chest","triceps" ]],["Pull B · Épaisseur du dos",[ "back","shoulder","biceps" ]],["Legs B · Ischios et fessiers",[ "legs","core" ]]];
 }
+
 function objectivePrescription(objective,kind,level){
  const beginner=level==="beginner",advanced=level==="advanced";
  if(objective==="strength"){
@@ -125,12 +125,10 @@ function objectivePrescription(objective,kind,level){
  return {sets:beginner?2:advanced?3:2,reps:"10–15",rest:"60–90 s"};
 }
 function makeProgram(settings){
- const selectedDays=Array.isArray(settings.days)&&settings.days.length?settings.days:days.slice(0,Number(settings.frequency));
- const count=Math.max(1,Math.min(6,selectedDays.length)),mins=Number(settings.duration)||60,level=settings.level||"beginner",objective=settings.objective||"aesthetic";
+ const selectedDays=Array.isArray(settings.days)&&settings.days.length?settings.days:days.slice(0,Number(settings.frequency)||3);
+ const count=Math.max(2,Math.min(6,selectedDays.length)),mins=Math.max(30,Number(settings.duration)||60),level=settings.level||"beginner",objective=settings.objective||"aesthetic";
  const source=settings.equipment==="home"?homeLibrary:library,variant=settings.variant||"1",style=variant==="mix"?-1:Math.max(0,Math.min(2,Number(variant)-1));
- const maxExercises=mins<=30?4:mins<=45?5:mins<=60?7:mins<=75?8:9;
- const sessionPlans=templates(count),seen={},weeklySets={};
- const isCompound=name=>/développé|squat|presse|tirage|rowing|soulevé|hip thrust|pompes|fentes|traction|pike push|step-up/i.test(name);
+ const cap=mins<=35?5:mins<=50?6:mins<=65?7:mins<=80?8:9,seen={};
  const pattern=name=>{
   const n=name.toLowerCase();
   if(/shrug|trapèze/i.test(n))return "traps";
@@ -144,136 +142,79 @@ function makeProgram(settings){
   if(/tirage vertical|traction|pulldown/i.test(n))return "vertical-pull";
   if(/rowing|tirage horizontal/i.test(n))return "horizontal-pull";
   if(/soulevé|leg curl|hip hinge|pont fessier|hip thrust/i.test(n))return "hip-hinge";
-  if(/squat|presse à cuisses|leg extension/i.test(n))return "knee-dominant";
+  if(/squat|presse à cuisses|leg extension|chaise contre/i.test(n))return "knee-dominant";
   if(/fente|step-up/i.test(n))return "unilateral-leg";
-  if(/curl/i.test(n))return "biceps";
-  if(/au-dessus de la tête|extension.*triceps.*longue/i.test(n))return "triceps-overhead";
-  if(/triceps|barre au front|dips/i.test(n))return /dips|prise serrée/i.test(n)?"triceps-compound":"triceps-extension";
   if(/mollet/i.test(n))return "calves";
+  if(/curl/i.test(n))return "biceps";
+  if(/au-dessus de la tête/i.test(n))return "triceps-overhead";
+  if(/triceps|barre au front|dips/i.test(n))return "triceps-extension";
   if(/gainage|dead bug|bird dog|crunch|hollow/i.test(n))return "core";
   return "accessory";
  };
- const compoundPattern=p=>["horizontal-press","vertical-press","vertical-pull","horizontal-pull","hip-hinge","knee-dominant","unilateral-leg","triceps-compound"].includes(p);
- const prescription=compound=>{
-  if(objective==="strength")return compound?{sets:level==="beginner"?3:4,reps:"3–6",rest:"180–240 s"}:{sets:2,reps:"6–10",rest:"90–150 s"};
-  if(objective==="mixed")return compound?{sets:level==="beginner"?3:4,reps:"5–8",rest:"150–180 s"}:{sets:2,reps:"8–12",rest:"75–120 s"};
-  return compound?{sets:level==="beginner"?2:3,reps:"6–10",rest:"120–180 s"}:{sets:level==="advanced"?3:2,reps:"10–15",rest:"60–90 s"};
+ const compound=p=>["horizontal-press","incline-press","decline-press","vertical-press","vertical-pull","horizontal-pull","hip-hinge","knee-dominant","unilateral-leg"].includes(p);
+ const prescription=p=>{
+  const main=compound(p), strength=objective==="strength", mixed=objective==="mixed";
+  if(strength)return main?{sets:level==="beginner"?3:4,reps:"4–6",rest:"150–210 s"}:{sets:2,reps:"8–12",rest:"60–90 s"};
+  if(mixed)return main?{sets:level==="beginner"?2:3,reps:"6–10",rest:"120–180 s"}:{sets:2,reps:"10–15",rest:"60–90 s"};
+  return main?{sets:level==="beginner"?2:3,reps:"6–12",rest:"120–180 s"}:{sets:2,reps:"10–20",rest:"45–90 s"};
  };
- const roleFor=(session,group)=>{
-  const title=session.toLowerCase();
-  if(group==="chest")return title.includes("push")?["horizontal-press","incline-press","decline-press","chest-fly"]:["horizontal-press","incline-press","chest-fly"];
-  if(group==="shoulder"){
-   if(title.includes("push b"))return ["vertical-press","side-delt"];
-   if(title.includes("push a"))return ["side-delt"];
-   if(title.includes("pull"))return ["rear-delt","traps"];
-   return ["side-delt","rear-delt","vertical-press"];
-  }
-  if(group==="triceps")return ["triceps-overhead","triceps-extension","triceps-compound"];
-  if(group==="back")return ["vertical-pull","horizontal-pull","accessory"];
-  if(group==="biceps")return ["biceps"];
-  if(group==="legs")return ["knee-dominant","hip-hinge","unilateral-leg","calves"];
-  if(group==="core")return ["core"];
-  return ["accessory"];
- };
- const groupQuota=(session,group)=>{
-  const title=session.toLowerCase();
-  if(group==="chest")return title.includes("push")?3:2;
-  if(group==="shoulder")return title.includes("push b")?2:title.includes("push a")?1:title.includes("pull")?1:2;
-  if(group==="triceps")return title.includes("push")?2:1;
-  if(group==="back")return title.includes("pull")?3:2;
-  if(group==="biceps")return title.includes("pull")?2:1;
-  if(group==="legs")return 4;
-  if(group==="core")return 1;
-  return 1;
- };
- const sessions=sessionPlans.map(([name,groups],idx)=>{
-  const mode=style<0?idx%3:style,selected=[],used=new Set(),groupCount={};
-  const pools=groups.map(group=>({group,pool:(source[group]||[]).filter(e=>settings.equipment!=="basic"||basicAllowed.includes(e[0]))}));
-  const findCandidate=(group,patterns)=>{
-   const pool=pools.find(x=>x.group===group)?.pool||[];
-   const choices=pool.filter(e=>patterns.includes(pattern(e[0]))&&!used.has(e[0]));
-   choices.sort((x,y)=>{
-    const sx=(seen[x[0]]||0)*5+(mode===1&&/machine|poulie|pec deck/i.test(x[0])?-2:mode===2&&/haltères|barre/i.test(x[0])?-2:0);
-    const sy=(seen[y[0]]||0)*5+(mode===1&&/machine|poulie|pec deck/i.test(y[0])?-2:mode===2&&/haltères|barre/i.test(y[0])?-2:0);
-    return sx-sy;
-   });
-   return choices[0];
-  };
-  const add=(group,patterns)=>{
-   const entry=findCandidate(group,patterns);if(!entry)return false;
-   const p=pattern(entry[0]);selected.push({entry,group,p});used.add(entry[0]);groupCount[group]=(groupCount[group]||0)+1;return true;
-  };
-  const title=name.toLowerCase(),isPush=title.includes("push");
-  if(isPush){
-   // Push A : pectoraux d'abord, puis deltoïde moyen et triceps.
-   // Push B : épaules d'abord, avec un rappel pectoral et deux fonctions triceps distinctes.
-   if(title.includes("push a")){
-    add("chest",["horizontal-press"]);add("chest",["incline-press","decline-press"]);add("chest",["chest-fly"]);
-    add("shoulder",["side-delt"]);add("shoulder",["vertical-press"]);add("triceps",["triceps-overhead"]);add("triceps",["triceps-extension","triceps-compound"]);
-   }else{
-    add("shoulder",["vertical-press"]);add("shoulder",["side-delt"]);
-    add("chest",["incline-press","horizontal-press"]);add("chest",["chest-fly"]);
-    add("triceps",["triceps-overhead"]);add("triceps",["triceps-extension","triceps-compound"]);
-   }
-   // Séances longues : un exercice complémentaire seulement si son pattern est distinct.
-   if(mins>=75&&selected.length<maxExercises){
-    if(title.includes("push a"))add("shoulder",["vertical-press"]);
-    else add("chest",["decline-press","horizontal-press","incline-press"]);
-   }
-   if(mins>=90&&selected.length<maxExercises)add("triceps",["triceps-overhead","triceps-extension"]);
-  }else{
-   const candidates=[];
-   pools.forEach(({group,pool})=>pool.forEach(entry=>{
-    const p=pattern(entry[0]),roles=roleFor(name,group),roleIndex=roles.indexOf(p);
-    if(roleIndex<0)return;
-    if(title.includes("pull")&&p==="vertical-press")return;
-    let score=roleIndex*10+(seen[entry[0]]||0)*4;
-    if(mode===0&&compoundPattern(p))score-=2;
-    if(mode===1&&/machine|poulie|pec deck/i.test(entry[0]))score-=3;
-    if(mode===2&&/haltères|barre|unilatéral|sac à dos/i.test(entry[0]))score-=3;
-    candidates.push({entry,group,p,score});
-   }));
-   candidates.sort((x,y)=>x.score-y.score);
-   for(const item of candidates){
-    if(selected.length>=maxExercises)break;
-    const quota=group==="legs"?4:group==="back"?3:group==="shoulder"?2:group==="biceps"?2:group==="core"?1:2;
-    if((groupCount[group]||0)>=quota||used.has(item.entry[0]))continue;
-    if(selected.some(x=>x.group===group&&x.p===item.p))continue;
-    selected.push(item);used.add(item.entry[0]);groupCount[group]=(groupCount[group]||0)+1;
-   }
-  }
-  // Complète les séances courtes avec un exercice non redondant, sans dépasser le plafond.
-  if(selected.length<Math.min(maxExercises,mins<=45?4:6)){
-   for(const {group,pool} of pools){
-    if(selected.length>=Math.min(maxExercises,mins<=45?4:6))break;
-    const candidate=pool.find(e=>!used.has(e[0])&&!selected.some(x=>x.group===group&&x.p===pattern(e[0])));
-    if(candidate){const p=pattern(candidate[0]);selected.push({entry:candidate,group,p});used.add(candidate[0]);}
-   }
-  }
-  const exercises=selected.map(({entry,group,p},position)=>{
-   const compound=compoundPattern(p),pres=prescription(compound);
-   let sets=pres.sets;
-   if(count>=5&&position>=5)sets=Math.max(2,sets-1);
-   if(mins<=45)sets=Math.min(3,sets);
-   seen[entry[0]]=(seen[entry[0]]||0)+1;
-   weeklySets[group]=(weeklySets[group]||0)+sets;
-   return {name:entry[0],muscle:entry[1],group,kind:compound?"compound":"isolation",pattern:p,sets,reps:pres.reps,rest:pres.rest};
+ const plans=templates(count),sessions=[];
+ const choose=(pool,roles,used,mode)=>{
+  const candidates=pool.filter(e=>roles.includes(pattern(e[0]))&&!used.has(e[0]));
+  candidates.sort((x,y)=>{
+   const score=e=>(seen[e[0]]||0)*6+(mode===1&&/machine|poulie|pec deck/i.test(e[0])?-2:mode===2&&/haltères|barre|sac à dos|bouteilles/i.test(e[0])?-2:0);
+   return score(x)-score(y);
   });
-  return {name,day:selectedDays[idx]||days[idx],exercises};
- });
- const targetSets={chest:count<=2?8:count<=4?10:12,back:count<=2?8:count<=4?10:12,legs:count<=2?8:count<=4?10:12,shoulder:count<=2?6:count<=4?8:10,biceps:count<=2?4:count<=4?6:8,triceps:count<=2?4:count<=4?6:8,core:count<=2?4:count<=4?6:8};
- Object.keys(targetSets).forEach(group=>{
-  const entries=sessions.flatMap(session=>session.exercises.filter(e=>e.group===group));
-  let total=entries.reduce((sum,e)=>sum+e.sets,0);
-  while(total>targetSets[group]&&total>entries.length*2){const item=entries.slice().reverse().find(e=>e.sets>2);if(!item)break;item.sets--;total--;}
- });
- const priorities=settings.weakPoints&&typeof settings.weakPoints==="object"?settings.weakPoints:{};
- Object.keys(priorities).forEach(group=>{
-  const priority=Math.max(0,Math.min(3,Number(priorities[group])||0));
-  const entries=sessions.flatMap(session=>session.exercises.filter(e=>e.group===group));
-  if(!priority||!entries.length)return;
-  entries.slice(0,priority===3?2:1).forEach(e=>e.sets=Math.min(4,e.sets+priority));
- });
+  return candidates[0];
+ };
+ for(let i=0;i<plans.length;i++){
+  const [name,groups]=plans[i],title=name.toLowerCase(),used=new Set(),chosen=[],mode=style<0?i%3:style;
+  const pools=Object.fromEntries(groups.map(g=>[g,(source[g]||[]).filter(e=>settings.equipment!=="basic"||basicAllowed.includes(e[0]))]));
+  const add=(g,roles,limit=1)=>{
+   const pool=pools[g]||[];
+   for(let j=0;j<limit&&chosen.length<cap;j++){
+    const e=choose(pool,roles,used,mode);if(!e)break;
+    const p=pattern(e[0]);chosen.push({entry:e,group:g,p});used.add(e[0]);seen[e[0]]=(seen[e[0]]||0)+1;
+   }
+  };
+  if(count===2){
+   const a=i===0;
+   add("legs",a?["knee-dominant"]:["hip-hinge"]);add("legs",a?["hip-hinge","unilateral-leg"]:["knee-dominant","unilateral-leg"]); 
+   add("chest",a?["horizontal-press","incline-press"]:["incline-press","horizontal-press"]);
+   add("back",a?["horizontal-pull"]:["vertical-pull"]);add("shoulder",a?["side-delt","vertical-press"]:["vertical-press","rear-delt"]);
+   add("biceps",["biceps"]);add("triceps",["triceps-overhead","triceps-extension"]);add("core",["core"]);
+  }else if(count===3){
+   if(title.includes("push")){add("chest",["horizontal-press","incline-press"]);add("chest",["chest-fly","incline-press"]);add("chest",["chest-fly"]);add("shoulder",["vertical-press","side-delt"]);add("shoulder",["side-delt"]);add("triceps",["triceps-overhead","triceps-extension"]);add("triceps",["triceps-extension"]);}
+   else if(title.includes("pull")){add("back",["vertical-pull"]);add("back",["horizontal-pull"]);add("back",["horizontal-pull","vertical-pull"]);add("shoulder",["rear-delt","traps"]);add("biceps",["biceps"]);add("biceps",["biceps"]);}
+   else{add("legs",["knee-dominant"]);add("legs",["knee-dominant","unilateral-leg"]);add("legs",["hip-hinge"]);add("legs",["unilateral-leg","hip-hinge"]);add("legs",["calves"]);add("core",["core"]);}
+  }else if(count===4){
+   if(title.includes("upper a")){add("chest",["horizontal-press"]);add("chest",["incline-press","chest-fly"]);add("back",["horizontal-pull"]);add("back",["vertical-pull"]);add("shoulder",["side-delt"]);add("triceps",["triceps-overhead"]);add("biceps",["biceps"]);}
+   else if(title.includes("upper b")){add("back",["vertical-pull"]);add("back",["horizontal-pull"]);add("chest",["incline-press","horizontal-press"]);add("shoulder",["vertical-press","rear-delt"]);add("biceps",["biceps"]);add("triceps",["triceps-extension"]);}
+   else if(title.includes("lower a")){add("legs",["knee-dominant"]);add("legs",["knee-dominant","unilateral-leg"]);add("legs",["hip-hinge"]);add("legs",["hip-hinge","unilateral-leg"]);add("legs",["calves"]);add("core",["core"]);}
+   else{add("legs",["hip-hinge"]);add("legs",["hip-hinge","unilateral-leg"]);add("legs",["knee-dominant"]);add("legs",["unilateral-leg","knee-dominant"]);add("legs",["calves"]);add("core",["core"]);}
+  }else if(count===5){
+   if(title.includes("push")){add("chest",["horizontal-press","incline-press"]);add("chest",["chest-fly","incline-press"]);add("shoulder",["vertical-press","side-delt"]);add("shoulder",["side-delt"]);add("triceps",["triceps-overhead"]);add("triceps",["triceps-extension"]);}
+   else if(title.includes("pull")){add("back",["vertical-pull"]);add("back",["horizontal-pull"]);add("back",["horizontal-pull","vertical-pull"]);add("shoulder",["rear-delt","traps"]);add("biceps",["biceps"]);add("biceps",["biceps"]);}
+   else if(title.includes("legs")){add("legs",["knee-dominant"]);add("legs",["hip-hinge"]);add("legs",["unilateral-leg"]);add("legs",["calves"]);add("core",["core"]);}
+   else if(title.includes("upper")){add("chest",["incline-press","chest-fly"]);add("back",["vertical-pull"]);add("back",["horizontal-pull"]);add("shoulder",["side-delt","rear-delt"]);add("biceps",["biceps"]);add("triceps",["triceps-extension"]);}
+   else if(title.includes("lower")){add("legs",["hip-hinge"]);add("legs",["hip-hinge","unilateral-leg"]);add("legs",["knee-dominant"]);add("legs",["unilateral-leg","knee-dominant"]);add("legs",["calves"]);add("core",["core"]);const priority=Object.entries(settings.weakPoints||{}).filter(([,v])=>Number(v)>0).sort((a,b)=>Number(b[1])-Number(a[1]))[0];if(priority){const map={chest:["incline-press","chest-fly"],back:["vertical-pull","horizontal-pull"],shoulder:["side-delt","rear-delt"],biceps:["biceps"],triceps:["triceps-overhead","triceps-extension"],legs:["hip-hinge","knee-dominant"],core:["core"]};add(priority[0],map[priority[0]]||["accessory"]);}}
+  }else{
+   if(title.includes("push a")){add("chest",["horizontal-press"]);add("chest",["incline-press"]);add("chest",["chest-fly"]);add("shoulder",["side-delt"]);add("triceps",["triceps-overhead"]);add("triceps",["triceps-extension"]);}
+   else if(title.includes("push b")){add("shoulder",["vertical-press"]);add("shoulder",["side-delt"]);add("chest",["incline-press","horizontal-press"]);add("chest",["chest-fly"]);add("triceps",["triceps-overhead"]);add("triceps",["triceps-extension"]);}
+   else if(title.includes("pull a")){add("back",["vertical-pull"]);add("back",["horizontal-pull"]);add("back",["vertical-pull","horizontal-pull"]);add("shoulder",["rear-delt"]);add("biceps",["biceps"]);add("biceps",["biceps"]);}
+   else if(title.includes("pull b")){add("back",["horizontal-pull"]);add("back",["horizontal-pull","vertical-pull"]);add("back",["vertical-pull"]);add("shoulder",["traps","rear-delt"]);add("biceps",["biceps"]);add("biceps",["biceps"]);}
+   else if(title.includes("legs a")){add("legs",["knee-dominant"]);add("legs",["knee-dominant","unilateral-leg"]);add("legs",["unilateral-leg"]);add("legs",["hip-hinge"]);add("legs",["hip-hinge"]);add("legs",["calves"]);add("core",["core"]);}
+   else{add("legs",["hip-hinge"]);add("legs",["hip-hinge"]);add("legs",["unilateral-leg","knee-dominant"]);add("legs",["knee-dominant","unilateral-leg"]);add("legs",["calves"]);add("core",["core"]);}
+  }
+  // Pour les séances longues, compléter les créneaux par un pattern distinct, sans répéter un exercice.
+  if(mins>=65&&chosen.length<cap){
+   const extras=groups.flatMap(g=>(pools[g]||[]).map(e=>({entry:e,group:g,p:pattern(e[0])}))).filter(x=>!used.has(x.entry[0])&&!chosen.some(y=>y.group===x.group&&y.p===x.p));
+   extras.sort((x,y)=>(seen[x.entry[0]]||0)-(seen[y.entry[0]]||0));
+   for(const x of extras){if(chosen.length>=cap)break;chosen.push(x);used.add(x.entry[0]);seen[x.entry[0]]=(seen[x.entry[0]]||0)+1;}
+  }
+  const exercises=chosen.map(({entry,group,p})=>{const pr=prescription(p);return {name:entry[0],muscle:entry[1],group,kind:compound(p)?"compound":"isolation",pattern:p,sets:pr.sets,reps:pr.reps,rest:pr.rest};});
+  sessions.push({name,day:selectedDays[i]||days[i],exercises});
+ }
  return sessions;
 }
 function openReplacement(data,sessionIndex,exerciseIndex){
@@ -392,8 +333,8 @@ function closeWorkoutDays(){document.querySelector("#workout-days-modal")?.remov
 function openWorkoutDays(){
  closeWorkoutDays();const form=$("#workout-settings"),current=(form.elements.days.value||"").split(",").filter(Boolean);
  const modal=document.createElement("div");modal.id="workout-days-modal";modal.className="exercise-advice-backdrop";
- modal.innerHTML='<section class="exercise-advice-modal workout-days-modal" role="dialog" aria-modal="true" aria-labelledby="workout-days-title"><div class="exercise-advice-head"><div><div class="eyebrow">PULSE · ORGANISATION</div><h2 id="workout-days-title">Quels jours veux-tu t’entraîner ?</h2></div><button type="button" class="exercise-advice-close" aria-label="Fermer">×</button></div><div class="exercise-advice-body"><p class="muted">Sélectionne les jours qui correspondent à ton rythme. Tu peux en choisir de 1 à 7.</p><div class="workout-days-options">'+days.map(day=>'<label class="workout-day-option"><input type="checkbox" value="'+day+'" '+(current.includes(day)?"checked":"")+'><span>'+day+'</span></label>').join("")+'</div><p class="workout-days-count" id="workout-days-count"></p><div class="form-footer"><button type="button" class="button secondary" data-days-cancel>Annuler</button><button type="button" class="button" data-days-confirm>Valider les jours</button></div></div></section>';
- document.body.appendChild(modal);const update=()=>{const n=modal.querySelectorAll('input:checked').length;modal.querySelectorAll("input:not(:checked)").forEach(x=>x.disabled=n>=6);modal.querySelector("#workout-days-count").textContent=n+" jour(s) sélectionné(s)"+(n>=6?" · maximum conseillé atteint":"");modal.querySelector("[data-days-confirm]").disabled=n===0};modal.querySelectorAll("input").forEach(x=>x.addEventListener("change",update));update();
+ modal.innerHTML='<section class="exercise-advice-modal workout-days-modal" role="dialog" aria-modal="true" aria-labelledby="workout-days-title"><div class="exercise-advice-head"><div><div class="eyebrow">PULSE · ORGANISATION</div><h2 id="workout-days-title">Quels jours veux-tu t’entraîner ?</h2></div><button type="button" class="exercise-advice-close" aria-label="Fermer">×</button></div><div class="exercise-advice-body"><p class="muted">Sélectionne les jours qui correspondent à ton rythme. Choisis entre 2 et 6 jours par semaine.</p><div class="workout-days-options">'+days.map(day=>'<label class="workout-day-option"><input type="checkbox" value="'+day+'" '+(current.includes(day)?"checked":"")+'><span>'+day+'</span></label>').join("")+'</div><p class="workout-days-count" id="workout-days-count"></p><div class="form-footer"><button type="button" class="button secondary" data-days-cancel>Annuler</button><button type="button" class="button" data-days-confirm>Valider les jours</button></div></div></section>';
+ document.body.appendChild(modal);const update=()=>{const n=modal.querySelectorAll('input:checked').length;modal.querySelectorAll("input:not(:checked)").forEach(x=>x.disabled=n>=6);modal.querySelector("#workout-days-count").textContent=n+" jour(s) sélectionné(s)"+(n>=6?" · maximum atteint":"");modal.querySelector("[data-days-confirm]").disabled=n<2};modal.querySelectorAll("input").forEach(x=>x.addEventListener("change",update));update();
  const close=()=>modal.remove();modal.querySelector(".exercise-advice-close").onclick=close;modal.querySelector("[data-days-cancel]").onclick=close;modal.addEventListener("click",e=>{if(e.target===modal)close()});
  modal.querySelector("[data-days-confirm]").onclick=()=>{const selected=days.filter(day=>[...modal.querySelectorAll("input:checked")].some(x=>x.value===day));form.elements.days.value=selected.join(",");form.elements.frequency.value=String(selected.length);$("#workout-days-summary").textContent=selected.length+" jour(s) : "+selected.join(", ");close()};
 }
