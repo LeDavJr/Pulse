@@ -440,6 +440,16 @@ function render(){
    save(data);button.textContent="Exercice enregistré ✓";button.classList.add("is-saved");
    if(typeof window.toast==="function")window.toast(ex.name+" enregistré.");
   }));
+  f.addEventListener("change",()=>{
+   const draft=sessionDraft(data,index)||{sessionIndex:index,date:localDate(),startedAt:new Date().toISOString(),exercises:{}};
+   draft.exercises=draft.exercises||{};
+   session.exercises.forEach((ex,j)=>{
+    const rows=[...f.querySelectorAll(".workout-track-exercise[data-exercise-index=\""+j+"\"] .workout-set-row")];
+    if(!rows.length)return;
+    draft.exercises[ex.name]={sets:rows.map(row=>({weight:Number(row.querySelector('input[name^="w-"]').value)||0,reps:Number(row.querySelector('input[name^="r-"]').value)||0,warmup:!!row.querySelector('input[name^="warm-"]')?.checked,rir:row.querySelector('select[name^="rir-"]')?.value===""?null:Number(row.querySelector('select[name^="rir-"]')?.value)})),savedAt:new Date().toISOString()};
+   });
+   draft.updatedAt=new Date().toISOString();data.inProgressBySession[index]=draft;save(data);
+  });
   f.addEventListener("submit",e=>{
    e.preventDefault();const fd=new FormData(f);
    const draft=sessionDraft(data,index);
@@ -449,14 +459,14 @@ function render(){
     return {name:ex.name,sets};
    });
    const completionKey=session.day+"|"+session.name+"|"+(draft?.date||localDate());
-   if(data.history.some(h=>h.completionKey===completionKey)){if(typeof window.toast==="function")window.toast("Cette séance est déjà enregistrée.");return;}
+   if(data.history.some(h=>h.completionKey===completionKey||(h.date===(draft?.date||localDate())&&h.session===session.day+" · "+session.name))){if(typeof window.toast==="function")window.toast("Cette séance est déjà enregistrée.");return;}
    data.history.push({date:draft?.date||localDate(),session:session.day+" · "+session.name,completionKey,exercises:logged});
    delete data.inProgressBySession[index];
    save(data);render();if(typeof window.toast==="function")window.toast("Séance complète enregistrée dans ton suivi.");
   });
  });
 }
-$("#workout-settings")?.addEventListener("submit",e=>{e.preventDefault();const f=e.currentTarget,settings={frequency:String((f.elements.days.value||"").split(",").filter(Boolean).length),days:(f.elements.days.value||"").split(",").filter(Boolean),duration:f.elements.duration.value,level:f.elements.level.value,equipment:f.elements.equipment.value,variant:f.elements.variant.value||"1",weakPoints:JSON.parse(f.elements.weakPoints.value||"{}")},sessions=makeProgram(settings);const previous=load()[activeId()]||{};save({settings,sessions,history:previous.history||[],updatedAt:new Date().toISOString()});render();if(typeof window.toast==="function")window.toast("Programme de musculation généré.");});
+$("#workout-settings")?.addEventListener("submit",e=>{e.preventDefault();const f=e.currentTarget,settings={frequency:String((f.elements.days.value||"").split(",").filter(Boolean).length),days:(f.elements.days.value||"").split(",").filter(Boolean),duration:f.elements.duration.value,level:f.elements.level.value,equipment:f.elements.equipment.value,variant:f.elements.variant.value||"1",weakPoints:JSON.parse(f.elements.weakPoints.value||"{}")},sessions=makeProgram(settings);const previous=load()[activeId()]||{};save({settings,sessions,history:previous.history||[],inProgressBySession:previous.inProgressBySession||{},inProgress:previous.inProgress,recordGoals:previous.recordGoals||{},updatedAt:new Date().toISOString()});render();if(typeof window.toast==="function")window.toast("Programme de musculation généré.");});
 $("#active-member")?.addEventListener("change",render);
 document.addEventListener("click",e=>{const b=e.target.closest('[data-view="workouts"]');if(b)render()});
 render();
