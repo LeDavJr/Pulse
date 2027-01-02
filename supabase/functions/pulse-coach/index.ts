@@ -74,10 +74,13 @@ Deno.serve(async (req: Request) => {
 
   const kind = body.kind === "analysis" ? "analysis" : "standard";
   if (!Array.isArray(body.messages) || body.messages.length < 1 || body.messages.length > 10) return json({ error: "Conversation invalide." }, 400);
-  const messages = body.messages.map((m: any) => {
-    if (!m || !["user", "assistant"].includes(m.role) || typeof m.content !== "string" || m.content.length > 4000) throw new Error("Message invalide.");
-    return { role: m.role, content: m.content };
-  });
+  const messages: { role: string; content: string }[] = [];
+  for (const m of body.messages) {
+    if (!m || !["user", "assistant"].includes(m.role) || typeof m.content !== "string" || m.content.length > 4000) {
+      return json({ error: "Un message est invalide ou trop long." }, 400);
+    }
+    messages.push({ role: m.role, content: m.content });
+  }
   if (messages[messages.length - 1].role !== "user") return json({ error: "La dernière entrée doit être une question." }, 400);
   const context = body.context && typeof body.context === "object" ? JSON.stringify(body.context).slice(0, 9000) : "";
   const inputChars = messages.reduce((n: number, m: any) => n + m.content.length, 0) + context.length + 3500;
