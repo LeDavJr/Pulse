@@ -138,6 +138,8 @@ function makeProgram(settings){
   if(/élévation latérale|cercles de bras/i.test(n))return "side-delt";
   if(/développé.*épaules|pike push/i.test(n))return "vertical-press";
   if(/pec deck|écarté/i.test(n))return "chest-fly";
+  if(/développé incliné/i.test(n))return "incline-press";
+  if(/développé décliné/i.test(n))return "decline-press";
   if(/développé|pompe|presse poitrine/i.test(n))return "horizontal-press";
   if(/tirage vertical|traction|pulldown/i.test(n))return "vertical-pull";
   if(/rowing|tirage horizontal/i.test(n))return "horizontal-pull";
@@ -158,7 +160,7 @@ function makeProgram(settings){
  };
  const roleFor=(session,group)=>{
   const title=session.toLowerCase();
-  if(group==="chest")return title.includes("push b")?["horizontal-press","chest-fly"]:title.includes("push a")?["horizontal-press","chest-fly"]:["horizontal-press","chest-fly"];
+  if(group==="chest")return title.includes("push")?["horizontal-press","incline-press","decline-press","chest-fly"]:["horizontal-press","incline-press","chest-fly"];
   if(group==="shoulder"){
    if(title.includes("push b"))return ["vertical-press","side-delt"];
    if(title.includes("push a"))return ["side-delt"];
@@ -184,38 +186,67 @@ function makeProgram(settings){
   return 1;
  };
  const sessions=sessionPlans.map(([name,groups],idx)=>{
-  const mode=style<0?idx%3:style,selected=[],used=new Set(),usedPatterns=new Set(),groupCount={};
+  const mode=style<0?idx%3:style,selected=[],used=new Set(),groupCount={};
   const pools=groups.map(group=>({group,pool:(source[group]||[]).filter(e=>settings.equipment!=="basic"||basicAllowed.includes(e[0]))}));
-  const candidates=[];
-  pools.forEach(({group,pool})=>pool.forEach(entry=>{
-   const p=pattern(entry[0]),roles=roleFor(name,group),roleIndex=roles.indexOf(p);
-   if(roleIndex<0)return;
-   // Le Push ne doit pas gaspiller ses créneaux sur les trapèzes ou l'arrière d'épaule.
-   if(name.toLowerCase().includes("push")&&(p==="rear-delt"||p==="traps"))return;
-   if(name.toLowerCase().includes("pull")&&p==="vertical-press")return;
-   let score=roleIndex*10+(seen[entry[0]]||0)*4;
-   if(mode===0&&compoundPattern(p))score-=2;
-   if(mode===1&&/machine|poulie|pec deck/i.test(entry[0]))score-=3;
-   if(mode===2&&/haltères|barre|unilatéral|sac à dos/i.test(entry[0]))score-=3;
-   if(p==="accessory")score+=8;
-   candidates.push({entry,group,p,score});
-  }));
-  candidates.sort((a,b)=>a.score-b.score);
-  // Sélection par quota musculaire et schéma, plutôt que par ordre brut du catalogue.
-  const quotas=Object.fromEntries(groups.map(g=>[g,groupQuota(name,g)]));
-  for(const item of candidates){
-   if(selected.length>=maxExercises)break;
-   if((groupCount[item.group]||0)>=quotas[item.group]||used.has(item.entry[0]))continue;
-   const samePattern=selected.filter(x=>x.group===item.group&&x.p===item.p).length;
-   if(samePattern>=1)continue;
-   selected.push(item);used.add(item.entry[0]);groupCount[item.group]=(groupCount[item.group]||0)+1;
+  const findCandidate=(group,patterns)=>{
+   const pool=pools.find(x=>x.group===group)?.pool||[];
+   const choices=pool.filter(e=>patterns.includes(pattern(e[0]))&&!used.has(e[0]));
+   choices.sort((x,y)=>{
+    const sx=(seen[x[0]]||0)*5+(mode===1&&/machine|poulie|pec deck/i.test(x[0])?-2:mode===2&&/haltères|barre/i.test(x[0])?-2:0);
+    const sy=(seen[y[0]]||0)*5+(mode===1&&/machine|poulie|pec deck/i.test(y[0])?-2:mode===2&&/haltères|barre/i.test(y[0])?-2:0);
+    return sx-sy;
+   });
+   return choices[0];
+  };
+  const add=(group,patterns)=>{
+   const entry=findCandidate(group,patterns);if(!entry)return false;
+   const p=pattern(entry[0]);selected.push({entry,group,p});used.add(entry[0]);groupCount[group]=(groupCount[group]||0)+1;return true;
+  };
+  const title=name.toLowerCase(),isPush=title.includes("push");
+  if(isPush){
+   // Push A : pectoraux d'abord, puis deltoïde moyen et triceps.
+   // Push B : épaules d'abord, avec un rappel pectoral et deux fonctions triceps distinctes.
+   if(title.includes("push a")){
+    add("chest",["horizontal-press"]);add("chest",["incline-press","decline-press"]);add("chest",["chest-fly"]);
+    add("shoulder",["side-delt"]);add("triceps",["triceps-overhead"]);add("triceps",["triceps-extension","triceps-compound"]);
+   }else{
+    add("shoulder",["vertical-press"]);add("shoulder",["side-delt"]);
+    add("chest",["incline-press","horizontal-press"]);add("chest",["chest-fly"]);
+    add("triceps",["triceps-overhead","triceps-extension"]);add("triceps",["triceps-compound","triceps-extension"]);
+   }
+   // Séances longues : un exercice complémentaire seulement si son pattern est distinct.
+   if(mins>=75&&selected.length<maxExercises){
+    if(title.includes("push a"))add("shoulder",["vertical-press"]);
+    else add("chest",["decline-press","horizontal-press","incline-press"]);
+   }
+   if(mins>=90&&selected.length<maxExercises)add("triceps",["triceps-overhead","triceps-extension"]);
+  }else{
+   const candidates=[];
+   pools.forEach(({group,pool})=>pool.forEach(entry=>{
+    const p=pattern(entry[0]),roles=roleFor(name,group),roleIndex=roles.indexOf(p);
+    if(roleIndex<0)return;
+    if(title.includes("pull")&&p==="vertical-press")return;
+    let score=roleIndex*10+(seen[entry[0]]||0)*4;
+    if(mode===0&&compoundPattern(p))score-=2;
+    if(mode===1&&/machine|poulie|pec deck/i.test(entry[0]))score-=3;
+    if(mode===2&&/haltères|barre|unilatéral|sac à dos/i.test(entry[0]))score-=3;
+    candidates.push({entry,group,p,score});
+   }));
+   candidates.sort((x,y)=>x.score-y.score);
+   for(const item of candidates){
+    if(selected.length>=maxExercises)break;
+    const quota=group==="legs"?4:group==="back"?3:group==="shoulder"?2:group==="biceps"?2:group==="core"?1:2;
+    if((groupCount[group]||0)>=quota||used.has(item.entry[0]))continue;
+    if(selected.some(x=>x.group===group&&x.p===item.p))continue;
+    selected.push(item);used.add(item.entry[0]);groupCount[group]=(groupCount[group]||0)+1;
+   }
   }
-  // Pour les séances généralistes, complète uniquement avec un mouvement complémentaire non redondant.
-  if(selected.length<Math.min(maxExercises,groups.length+1)){
+  // Complète les séances courtes avec un exercice non redondant, sans dépasser le plafond.
+  if(selected.length<Math.min(maxExercises,mins<=45?4:6)){
    for(const {group,pool} of pools){
-    if(selected.length>=Math.min(maxExercises,groups.length+1))break;
-    const candidate=pool.find(e=>!used.has(e[0])&&!selected.some(x=>x.group===group&&x.p===pattern(e[0]))&&!(name.toLowerCase().includes("push")&&["rear-delt","traps"].includes(pattern(e[0]))));
-    if(candidate){const p=pattern(candidate[0]);selected.push({entry:candidate,group,p,score:99});used.add(candidate[0]);}
+    if(selected.length>=Math.min(maxExercises,mins<=45?4:6))break;
+    const candidate=pool.find(e=>!used.has(e[0])&&!selected.some(x=>x.group===group&&x.p===pattern(e[0])));
+    if(candidate){const p=pattern(candidate[0]);selected.push({entry:candidate,group,p});used.add(candidate[0]);}
    }
   }
   const exercises=selected.map(({entry,group,p},position)=>{
