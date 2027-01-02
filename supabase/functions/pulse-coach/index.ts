@@ -110,14 +110,20 @@ Si des données manquent, dis-le clairement. Donne des conseils adaptés et réa
     if (!answer) throw new Error("Réponse IA vide.");
     const inputTokens = Number(result.usage?.input_tokens || 0);
     const outputTokens = Number(result.usage?.output_tokens || 0);
-    await service("/rest/v1/rpc/pulse_ai_record_usage", {
-      method: "POST",
-      body: JSON.stringify({ p_user_id: user.id, p_period_start: periodStart, p_kind: kind, p_model: MODEL, p_input_tokens: inputTokens, p_output_tokens: outputTokens })
-    });
+    try {
+      await service("/rest/v1/rpc/pulse_ai_record_usage", {
+        method: "POST",
+        body: JSON.stringify({ p_user_id: user.id, p_period_start: periodStart, p_kind: kind, p_model: MODEL, p_input_tokens: inputTokens, p_output_tokens: outputTokens })
+      });
+    } catch (usageError) {
+      // Keep the reservation: the provider call already happened, so never refund a billable request.
+      console.error("pulse-coach usage logging failure", usageError);
+      return json({ answer, usage_tracking_warning: true, error: "Réponse générée, mais la comptabilisation des tokens est temporairement indisponible. Cette demande reste comptée dans ton quota." }, 503);
+    }
     return json({ answer, usage: { requests_used: Number(usage.requests_used || 0) + 1, analyses_used: Number(usage.analyses_used || 0) + (kind === "analysis" ? 1 : 0), input_tokens: Number(usage.input_tokens || 0) + inputTokens, output_tokens: Number(usage.output_tokens || 0) + outputTokens } });
   } catch (e) {
     try { await service("/rest/v1/rpc/pulse_ai_release_request", { method: "POST", body: JSON.stringify({ p_user_id: user.id, p_period_start: periodStart, p_kind: kind }) }); } catch {}
-    console.error("pulse-coach failure", e);
-    return json({ error: "Le Coach IA rencontre un problème temporaire. Aucun message n'a été comptabilisé. Réessaie plus tard." }, 502);
+    console.error("pulse-coach provider failure", e);
+    return json({ error: "Le Coach IA rencontre un problème temporaire. Cette tentative n'a pas été facturée par le modèle. Réessaie plus tard." }, 502);
   }
 });
