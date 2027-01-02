@@ -135,7 +135,7 @@ function makeProgram(settings){
   const n=name.toLowerCase();
   if(/shrug|trapèze/i.test(n))return "traps";
   if(/oiseau|face pull|y-t-w|w au sol/i.test(n))return "rear-delt";
-  if(/élévation latérale|cercles de bras/i.test(n))return "side-delt";
+  if(/élévations? latérales?|cercles de bras/i.test(n))return "side-delt";
   if(/développé.*épaules|pike push/i.test(n))return "vertical-press";
   if(/pec deck|écarté/i.test(n))return "chest-fly";
   if(/développé incliné/i.test(n))return "incline-press";
@@ -147,7 +147,8 @@ function makeProgram(settings){
   if(/squat|presse à cuisses|leg extension/i.test(n))return "knee-dominant";
   if(/fente|step-up/i.test(n))return "unilateral-leg";
   if(/curl/i.test(n))return "biceps";
-  if(/triceps|barre au front|dips/i.test(n))return /au-dessus de la tête/i.test(n)?"triceps-overhead":/dips|prise serrée/i.test(n)?"triceps-compound":"triceps-extension";
+  if(/au-dessus de la tête|extension.*triceps.*longue/i.test(n))return "triceps-overhead";
+  if(/triceps|barre au front|dips/i.test(n))return /dips|prise serrée/i.test(n)?"triceps-compound":"triceps-extension";
   if(/mollet/i.test(n))return "calves";
   if(/gainage|dead bug|bird dog|crunch|hollow/i.test(n))return "core";
   return "accessory";
@@ -208,11 +209,11 @@ function makeProgram(settings){
    // Push B : épaules d'abord, avec un rappel pectoral et deux fonctions triceps distinctes.
    if(title.includes("push a")){
     add("chest",["horizontal-press"]);add("chest",["incline-press","decline-press"]);add("chest",["chest-fly"]);
-    add("shoulder",["side-delt"]);add("triceps",["triceps-overhead"]);add("triceps",["triceps-extension","triceps-compound"]);
+    add("shoulder",["side-delt"]);add("shoulder",["vertical-press"]);add("triceps",["triceps-overhead"]);add("triceps",["triceps-extension","triceps-compound"]);
    }else{
     add("shoulder",["vertical-press"]);add("shoulder",["side-delt"]);
     add("chest",["incline-press","horizontal-press"]);add("chest",["chest-fly"]);
-    add("triceps",["triceps-overhead","triceps-extension"]);add("triceps",["triceps-compound","triceps-extension"]);
+    add("triceps",["triceps-overhead"]);add("triceps",["triceps-extension","triceps-compound"]);
    }
    // Séances longues : un exercice complémentaire seulement si son pattern est distinct.
    if(mins>=75&&selected.length<maxExercises){
