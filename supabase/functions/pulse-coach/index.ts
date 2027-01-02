@@ -67,7 +67,7 @@ Deno.serve(async (req: Request) => {
 
   const usageRows = await service("/rest/v1/pulse_ai_monthly_usage?select=requests_used,analyses_used,input_tokens,output_tokens&user_id=eq." + encodeURIComponent(user.id) + "&period_start=eq." + periodStart);
   const usage = usageRows?.[0] || { requests_used: 0, analyses_used: 0, input_tokens: 0, output_tokens: 0 };
-  if (body.action === "usage") return json({ usage, entitlement: { active, status: entitlement?.status || "inactive", period_start: periodStart, period_end: entitlement?.current_period_end || null }, limits: { requests: 300, analyses: 20, input_tokens: 1500000, output_tokens: 150000 } });
+  if (body.action === "usage") return json({ usage, entitlement: { active, status: entitlement?.status || "inactive", period_start: periodStart, period_end: entitlement?.current_period_end || null }, limits: { requests: 300, analyses: 20, input_tokens: 1500000, output_tokens: 300000 } });
   if (body.action !== "chat") return json({ error: "Action inconnue." }, 400);
   if (!active) return json({ error: "Le Coach IA est réservé aux abonnés PULSE Premium. Ton accès n'est pas encore activé." }, 402);
   if (!OPENAI_KEY) return json({ error: "Le Coach est installé, mais la clé API OpenAI doit encore être ajoutée dans les secrets Supabase (OPENAI_API_KEY)." }, 503);
