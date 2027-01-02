@@ -67,7 +67,8 @@ Deno.serve(async (req: Request) => {
 
   const usageRows = await service("/rest/v1/pulse_ai_monthly_usage?select=requests_used,analyses_used,input_tokens,output_tokens&user_id=eq." + encodeURIComponent(user.id) + "&period_start=eq." + periodStart);
   const usage = usageRows?.[0] || { requests_used: 0, analyses_used: 0, input_tokens: 0, output_tokens: 0 };
-  if (body.action === "usage") return json({ ai_configured: !!OPENAI_KEY && !!MODEL, api_key_configured: !!OPENAI_KEY, model_configured: !!MODEL, usage, entitlement: { active, status: entitlement?.status || "inactive", period_start: periodStart, period_end: entitlement?.current_period_end || null }, limits: { requests: 300, analyses: 20, input_tokens: 2000000, output_tokens: 300000 } });
+  const requestLimit = entitlement?.status === "trial" ? 50 : 300;
+  if (body.action === "usage") return json({ ai_configured: !!OPENAI_KEY && !!MODEL, api_key_configured: !!OPENAI_KEY, model_configured: !!MODEL, usage, entitlement: { active, status: entitlement?.status || "inactive", period_start: periodStart, period_end: entitlement?.current_period_end || null }, limits: { requests: requestLimit, analyses: 20, input_tokens: 2000000, output_tokens: 300000 } });
   if (body.action !== "chat") return json({ error: "Action inconnue." }, 400);
   if (!active) return json({ error: "Le Coach IA est réservé aux abonnés PULSE Premium. Ton accès n'est pas encore activé." }, 402);
   if (!OPENAI_KEY) return json({ error: "Le Coach est installé, mais la clé API OpenAI doit encore être ajoutée dans les secrets Supabase (OPENAI_API_KEY)." }, 503);
@@ -95,7 +96,7 @@ Deno.serve(async (req: Request) => {
       body: JSON.stringify({ p_user_id: user.id, p_period_start: periodStart, p_kind: kind, p_estimated_input: estimatedInput, p_estimated_output: maxOutput })
     });
   } catch (e) { return json({ error: "Impossible de vérifier le quota. Réessaie dans un instant." }, 503); }
-  if (!reserved) return json({ error: "Ton quota mensuel est atteint (300 demandes, dont 20 analyses approfondies, avec plafonds de tokens). Il sera renouvelé à la prochaine période." }, 429);
+  if (!reserved) return json({ error: "Ton quota est atteint (" + requestLimit + " demandes " + (requestLimit === 50 ? "pendant l’essai" : "par période Premium") + ", dont 20 analyses approfondies au maximum, avec plafonds de tokens)." }, 429);
 
   try {
     const system = `Tu es NEXA, le coach intelligent de PULSE, un assistant francophone spécialisé dans l'entraînement, la progression sportive, la récupération et les habitudes nutritionnelles générales.
