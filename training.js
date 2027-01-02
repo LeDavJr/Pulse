@@ -461,7 +461,7 @@ function render(){
     const rows=[...f.querySelectorAll(".workout-track-exercise[data-exercise-index=\""+j+"\"] .workout-set-row")];
     if(!rows.length)return;
     const entered=rows.map(row=>({weight:Number(row.querySelector('input[name^="w-"]').value)||0,reps:Number(row.querySelector('input[name^="r-"]').value)||0,done:!!row.querySelector('input[name^="done-"]')?.checked,warmup:!!row.querySelector('input[name^="warm-"]')?.checked,rir:row.querySelector('select[name^="rir-"]')?.value===""?null:Number(row.querySelector('select[name^="rir-"]')?.value)}));
-     if(entered.some(set=>set.weight>0||set.reps>0||set.done||set.warmup||set.rir!==null))draft.exercises[ex.name]={sets:entered,savedAt:new Date().toISOString()};
+     if(entered.some(set=>set.weight>0||set.reps>0||set.done||set.warmup||set.rir!==null))draft.exercises[ex.name]={sets:entered,savedAt:new Date().toISOString()};else delete draft.exercises[ex.name];
    });
    draft.updatedAt=new Date().toISOString();data.inProgressBySession[index]=draft;save(data);
   });
