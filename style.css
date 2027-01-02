@@ -675,3 +675,30 @@
 .settings-manage-button:hover{background:#29382a}
 .settings-billing-message{min-height:18px;margin:12px 0 0;color:#ffb1a8;font-size:13px}
 .settings-manage-button[hidden],.settings-billing-button[hidden]{display:none}
+
+
+/* Stripe Premium onboarding gate */
+.pulse-billing-gate{position:fixed;inset:0;z-index:2000;overflow:auto;background:#101410;color:#f4f7f1;padding:clamp(18px,4vw,48px);display:grid;place-items:start center}
+.pulse-billing-gate[hidden]{display:none}
+body.billing-required .shell{display:none!important}
+.pulse-billing-card{width:min(1040px,100%);margin:auto;padding:clamp(22px,4vw,48px);background:#172019;border:1px solid #354236;border-radius:22px;box-shadow:0 24px 80px #0007}
+.pulse-billing-brand{display:inline-flex;align-items:center;gap:11px;color:var(--text);text-decoration:none;font:800 17px var(--display);margin-bottom:28px}
+.pulse-billing-brand small{display:block;color:var(--muted);font:700 8px var(--body);letter-spacing:1.5px;margin-top:3px}
+.pulse-billing-card>.eyebrow{color:var(--green)}
+.pulse-billing-card>h1{font:800 clamp(30px,5vw,48px)/1.08 var(--display);letter-spacing:-1.8px;max-width:720px;margin:12px 0}
+.pulse-billing-lead{max-width:700px;color:var(--muted);line-height:1.7}
+.pulse-billing-benefits{display:flex;flex-wrap:wrap;gap:10px 22px;margin:22px 0;color:#dce8d7;font-size:13px}
+.pulse-billing-benefits span::first-letter{color:var(--green)}
+.pulse-billing-price{display:flex;align-items:baseline;gap:10px;margin:25px 0}
+.pulse-billing-price strong{font:800 34px var(--display);color:var(--green)}
+.pulse-billing-price span{font-size:13px;color:var(--muted)}
+.pulse-billing-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
+.pulse-billing-option{min-width:0;padding:20px;background:#111812;border:1px solid #354236;border-radius:15px}
+.pulse-billing-option h2{font:800 17px var(--display);margin:0 0 8px}
+.pulse-billing-option p{min-height:62px;color:var(--muted);font-size:13px;line-height:1.6}
+.pulse-billing-option .button{width:100%;margin-top:12px}
+#pulse-pricing-table{display:block;min-height:110px;width:100%;margin-top:12px}
+.pulse-billing-gate-message{min-height:20px;color:#ffb1a8;font-size:13px}
+.pulse-billing-refresh{border:0;background:transparent;color:var(--green);font-weight:800;cursor:pointer;padding:8px 0}
+.pulse-billing-footnote{font-size:11px;color:var(--muted);line-height:1.6;margin-top:22px}
+@media(max-width:720px){.pulse-billing-options{grid-template-columns:1fr}.pulse-billing-option p{min-height:0}.pulse-billing-card{padding:22px 17px}.pulse-billing-gate{padding:12px}}

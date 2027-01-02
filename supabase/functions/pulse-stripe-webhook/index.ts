@@ -36,7 +36,8 @@ function idOf(value: unknown): string | null {
   return null;
 }
 
-async function findUserId(subscription: any, customerId: string | null): Promise<string | null> {
+async function findUserId(subscription: any, customerId: string | null, trustedUserId: string | null = null): Promise<string | null> {
+  if (typeof trustedUserId === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(trustedUserId)) return trustedUserId;
   const metadataUser = subscription?.metadata?.user_id;
   if (typeof metadataUser === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(metadataUser)) {
     return metadataUser;
@@ -52,9 +53,9 @@ async function findUserId(subscription: any, customerId: string | null): Promise
   return rows?.[0]?.user_id ?? null;
 }
 
-async function syncSubscription(subscription: any) {
+async function syncSubscription(subscription: any, trustedUserId: string | null = null) {
   const customerId = idOf(subscription.customer);
-  const userId = await findUserId(subscription, customerId);
+  const userId = await findUserId(subscription, customerId, trustedUserId);
   if (!userId) throw new Error("No trusted PULSE user_id is associated with this Stripe subscription.");
 
   const priceId = subscription.items?.data?.[0]?.price?.id ?? null;
@@ -170,7 +171,7 @@ Deno.serve(async (req: Request) => {
       return json({ received: true, ignored: true });
     }
 
-    if (subscription) await syncSubscription(subscription);
+    if (subscription) await syncSubscription(subscription, event.type === "checkout.session.completed" ? (event.data.object as Stripe.Checkout.Session).client_reference_id : null);
 
     await db(`pulse_stripe_events?event_id=eq.${encodeURIComponent(event.id)}`, {
       method: "PATCH",
